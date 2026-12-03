@@ -1,12 +1,25 @@
-export function Navbar({ page, bookFilter, onGoHome, onScrollToHeritage }) {
+export function Navbar({
+  page,
+  bookFilter,
+  activeSection,
+  onNavigate,
+}) {
+  const handleLink = (e, route) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(route);
+  };
+
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <button
-          type="button"
+        <a
+          href="#/"
           id="nav-brand-home"
           className="brand-btn"
-          onClick={() => onGoHome('all')}
+          onClick={(e) => handleLink(e, '#/')}
         >
           <span className="seal-solid brand-seal">策</span>
           <span>
@@ -17,41 +30,51 @@ export function Navbar({ page, bookFilter, onGoHome, onScrollToHeritage }) {
               古典謀略・當代實踐・粵音精讀
             </span>
           </span>
-        </button>
+        </a>
 
         <nav className="nav-links" aria-label="主導覽列">
-          <button
-            type="button"
+          <a
+            href="#/"
             id="nav-all"
-            className={`nav-btn ${page === 'home' && bookFilter === 'all' ? 'active' : ''}`}
-            onClick={() => onGoHome('all')}
+            className={`nav-btn ${
+              page === 'home' && bookFilter === 'all' && activeSection !== 'heritage'
+                ? 'active'
+                : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/')}
           >
             典籍書閣
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href="#/book/guiguzi"
             id="nav-guiguzi"
-            className={`nav-btn ${page === 'home' && bookFilter === 'guiguzi' ? 'active' : ''}`}
-            onClick={() => onGoHome('guiguzi')}
+            className={`nav-btn ${
+              page === 'home' && bookFilter === 'guiguzi' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/book/guiguzi')}
           >
             鬼谷子
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href="#/book/liutao"
             id="nav-liutao"
-            className={`nav-btn ${page === 'home' && bookFilter === 'liutao' ? 'active' : ''}`}
-            onClick={() => onGoHome('liutao')}
+            className={`nav-btn ${
+              page === 'home' && bookFilter === 'liutao' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/book/liutao')}
           >
             六韜
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href="#/heritage"
             id="nav-heritage"
-            className="nav-btn"
-            onClick={onScrollToHeritage}
+            className={`nav-btn ${
+              page === 'home' && activeSection === 'heritage' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/heritage')}
           >
             古蹟畫卷
-          </button>
+          </a>
         </nav>
       </div>
     </header>

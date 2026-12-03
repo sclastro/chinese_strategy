@@ -1,15 +1,24 @@
 import { InlineSpeakerButton } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
 
-export function ChapterCard({ chapter, speakingId, onSpeak, onOpen }) {
+export function ChapterCard({ chapter, speakingId, onSpeak, onNavigate }) {
   const ta = chapter.titleAudio;
   const tokenId = `card-audio-${chapter.id}`;
+  const href = `#/chapter/${chapter.id}`;
+
+  const handleOpen = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(href);
+  };
 
   return (
     <article
       id={`chapter-card-${chapter.id}`}
       className="ornate-card ornate-corners chapter-card"
-      onClick={() => onOpen(chapter.id)}
+      onClick={handleOpen}
     >
       <div>
         <div className="chapter-thumb-wrap">
@@ -17,7 +26,6 @@ export function ChapterCard({ chapter, speakingId, onSpeak, onOpen }) {
             src={assetUrl(chapter.image)}
             alt={chapter.imageTitle}
             className="chapter-thumb"
-            loading="lazy"
           />
           <div className="chapter-thumb-overlay">
             <span className="book-badge">{chapter.book}</span>
@@ -28,7 +36,15 @@ export function ChapterCard({ chapter, speakingId, onSpeak, onOpen }) {
         <div className="chapter-card-body">
           <div className="chapter-volume">{chapter.volume}</div>
           <div className="chapter-title-row">
-            <h3 className="chapter-card-title">{chapter.title}</h3>
+            <h3 className="chapter-card-title">
+              <a
+                href={href}
+                className="chapter-title-link"
+                onClick={handleOpen}
+              >
+                {chapter.title}
+              </a>
+            </h3>
             <InlineSpeakerButton
               id={`btn-speak-${chapter.id}`}
               label={ta.word}
@@ -59,7 +75,9 @@ export function ChapterCard({ chapter, speakingId, onSpeak, onOpen }) {
             </span>
           ))}
         </div>
-        <span className="read-cta">細讀 →</span>
+        <a href={href} className="read-cta" onClick={handleOpen}>
+          細讀 →
+        </a>
       </div>
     </article>
   );

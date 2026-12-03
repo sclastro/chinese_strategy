@@ -1,55 +1,68 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CHAPTERS } from '../data/chapters';
 import { InlineSpeakerButton, SpeakerIcon } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
 
-export function ArticleView({
-  chapter,
-  speakingId,
-  onSpeak,
-  onGoHome,
-  onOpenChapter,
-}) {
+function getSmartRelatedChapters(current) {
+  const currentIdx = CHAPTERS.findIndex((c) => c.id === current.id);
+  const nextChapter = CHAPTERS[(currentIdx + 1) % CHAPTERS.length];
+
+  const scored = CHAPTERS.filter((c) => c.id !== current.id).map((c) => {
+    const sharedPills = c.pills.filter((p) => current.pills.includes(p)).length;
+    const isNext = c.id === nextChapter.id ? 2 : 0;
+    const crossBookBonus = c.bookId !== current.bookId ? 0.5 : 0;
+    return { item: c, score: sharedPills * 2 + isNext + crossBookBonus };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 3).map((s) => s.item);
+}
+
+export function ArticleView({ chapter, speakingId, onSpeak, onNavigate }) {
   const [scenario, setScenario] = useState('career');
   const [activeGloss, setActiveGloss] = useState(
     () => Object.keys(chapter.glossary)[0] || null
   );
 
-  useEffect(() => {
-    setActiveGloss(Object.keys(chapter.glossary)[0] || null);
-  }, [chapter.id]);
-
   const sc = chapter.scenarios[scenario];
   const ta = chapter.titleAudio;
   const activeG = activeGloss ? chapter.glossary[activeGloss] : null;
-  const otherChapters = CHAPTERS.filter((c) => c.id !== chapter.id).slice(0, 3);
+  const otherChapters = getSmartRelatedChapters(chapter);
 
   const titleTokenId = `article-title-${chapter.id}`;
   const fullQuoteTokenId = `article-full-${chapter.id}`;
+
+  const handleLink = (e, route) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(route);
+  };
 
   return (
     <article className="article-page fade-up">
       {/* Top Breadcrumb & Quick Chapter Bar */}
       <div className="article-topbar">
-        <button
-          type="button"
+        <a
+          href="#/"
           id="btn-back-home"
           className="back-btn"
-          onClick={() => onGoHome()}
+          onClick={(e) => handleLink(e, '#/')}
         >
           ← 返回典籍書閣（{CHAPTERS.length} 篇總覽）
-        </button>
+        </a>
 
         <div className="quick-jump" aria-label="快速切換篇章">
           {CHAPTERS.map((item) => (
-            <button
+            <a
               key={item.id}
-              type="button"
+              href={`#/chapter/${item.id}`}
               className={`jump-pill ${item.id === chapter.id ? 'active' : ''}`}
-              onClick={() => onOpenChapter(item.id)}
+              onClick={(e) => handleLink(e, `#/chapter/${item.id}`)}
             >
               {item.title.replace(/第.+/, '')}
-            </button>
+            </a>
           ))}
         </div>
       </div>
@@ -57,11 +70,29 @@ export function ArticleView({
       {/* Article Hero Scroll */}
       <section className="ornate-frame ornate-corners article-hero">
         <div className="article-hero-text">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-            <span className="mini-tag" style={{ fontWeight: 600 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '10px',
+            }}
+          >
+            <a
+              href={`#/book/${chapter.bookId}`}
+              className="mini-tag mini-tag-link"
+              style={{ fontWeight: 600 }}
+              onClick={(e) => handleLink(e, `#/book/${chapter.bookId}`)}
+            >
               {chapter.book}
-            </span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', letterSpacing: '0.12em' }}>
+            </a>
+            <span
+              style={{
+                fontSize: '0.8rem',
+                color: 'var(--ink-muted)',
+                letterSpacing: '0.12em',
+              }}
+            >
               {chapter.volume}
             </span>
           </div>
@@ -94,9 +125,16 @@ export function ArticleView({
 
           <div className="tag-row">
             {chapter.pills.map((pill) => (
-              <span key={pill} className="mini-tag">
+              <a
+                key={pill}
+                href={`#/pill/${encodeURIComponent(pill)}`}
+                className="mini-tag mini-tag-link"
+                onClick={(e) =>
+                  handleLink(e, `#/pill/${encodeURIComponent(pill)}`)
+                }
+              >
                 #{pill}
-              </span>
+              </a>
             ))}
           </div>
         </div>
@@ -210,10 +248,19 @@ export function ArticleView({
             {activeG ? (
               <div className="gloss-card">
                 <div className="gloss-header">
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: '8px',
+                    }}
+                  >
                     <span className="gloss-word-title">{activeG.word}</span>
                     <span className="jyutping-badge">{activeG.jyutping}</span>
-                    <span className="homophone-note">近音「{activeG.homophone}」</span>
+                    <span className="homophone-note">
+                      近音「{activeG.homophone}」
+                    </span>
                   </div>
                   <button
                     type="button"
@@ -236,7 +283,13 @@ export function ArticleView({
                 <p className="gloss-meaning">{activeG.meaning}</p>
               </div>
             ) : (
-              <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginTop: '14px' }}>
+              <p
+                style={{
+                  fontSize: '0.8rem',
+                  color: 'var(--ink-muted)',
+                  marginTop: '14px',
+                }}
+              >
                 提示：點選難字旁的揚聲器可聽廣東話讀音，點選字詞可展開粵拼與釋義。
               </p>
             )}
@@ -259,12 +312,19 @@ export function ArticleView({
           <div className="boundary-box">
             <span
               className="seal-outline"
-              style={{ padding: '3px 7px', fontSize: '0.74rem', flexShrink: 0, marginTop: '2px' }}
+              style={{
+                padding: '3px 7px',
+                fontSize: '0.74rem',
+                flexShrink: 0,
+                marginTop: '2px',
+              }}
             >
               正道
             </span>
             <div>
-              <strong style={{ color: 'var(--ink-primary)' }}>策略邊界：</strong>
+              <strong style={{ color: 'var(--ink-primary)' }}>
+                策略邊界：
+              </strong>
               {chapter.boundary}
             </div>
           </div>
@@ -318,7 +378,7 @@ export function ArticleView({
         </div>
       </section>
 
-      {/* Related Chapters */}
+      {/* Smart Related Chapters */}
       <section aria-label="延伸閱讀">
         <div
           style={{
@@ -328,29 +388,46 @@ export function ArticleView({
             marginBottom: '14px',
           }}
         >
-          延伸閱讀 · 繼續探索典籍
+          延伸閱讀 · 相關策論推薦
         </div>
         <div className="related-grid">
           {otherChapters.map((other) => (
-            <button
+            <a
               key={other.id}
-              type="button"
+              href={`#/chapter/${other.id}`}
               className="ornate-card related-btn"
-              onClick={() => onOpenChapter(other.id)}
+              onClick={(e) => handleLink(e, `#/chapter/${other.id}`)}
             >
-              <div style={{ fontSize: '0.76rem', color: 'var(--celadon-mid)', marginBottom: '4px' }}>
+              <div
+                style={{
+                  fontSize: '0.76rem',
+                  color: 'var(--celadon-mid)',
+                  marginBottom: '4px',
+                }}
+              >
                 {other.book}
               </div>
               <div
                 className="font-serif"
-                style={{ fontSize: '1.06rem', fontWeight: 700, color: '#16221f', marginBottom: '6px' }}
+                style={{
+                  fontSize: '1.06rem',
+                  fontWeight: 700,
+                  color: '#16221f',
+                  marginBottom: '6px',
+                }}
               >
                 {other.title}
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', lineHeight: 1.6 }}>
+              <div
+                style={{
+                  fontSize: '0.82rem',
+                  color: 'var(--ink-muted)',
+                  lineHeight: 1.6,
+                }}
+              >
                 {other.tagline}
               </div>
-            </button>
+            </a>
           ))}
         </div>
       </section>

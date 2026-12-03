@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { ALL_PILLS, CHAPTERS, DAILY_SLIPS } from './data/chapters';
 import { playCantoneseAudio, stopCantoneseAudio } from './utils/cantoneseAudio';
 import { Navbar } from './components/Navbar';
@@ -8,16 +8,131 @@ import { HeritageGallery } from './components/HeritageGallery';
 import { ArticleView } from './components/ArticleView';
 import { AudioToast } from './components/AudioToast';
 
+function parseHashRoute(hashStr) {
+  const clean = (hashStr || '').replace(/^#\/?/, '').trim();
+  if (!clean) {
+    return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+  }
+  if (clean === 'heritage') {
+    return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: 'heritage', chapterId: null };
+  }
+  if (clean.startsWith('book/')) {
+    const book = clean.slice(5);
+    const valid = book === 'guiguzi' || book === 'liutao' ? book : 'all';
+    return { page: 'home', bookFilter: valid, pillFilter: '全部錦囊', section: 'catalog', chapterId: null };
+  }
+  if (clean.startsWith('pill/')) {
+    const decoded = decodeURIComponent(clean.slice(5));
+    const validPill = ALL_PILLS.includes(decoded) ? decoded : '全部錦囊';
+    return { page: 'home', bookFilter: 'all', pillFilter: validPill, section: 'catalog', chapterId: null };
+  }
+  if (clean.startsWith('chapter/')) {
+    const id = clean.slice(8);
+    const found = CHAPTERS.find((c) => c.id === id);
+    if (found) {
+      return { page: 'article', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: found.id };
+    }
+  }
+  return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+}
+
 export default function App() {
-  const [page, setPage] = useState('home'); // 'home' | 'article'
-  const [bookFilter, setBookFilter] = useState('all'); // 'all' | 'guiguzi' | 'liutao'
-  const [pillFilter, setPillFilter] = useState('全部錦囊');
+  const initialRoute = parseHashRoute(
+    typeof window !== 'undefined' ? window.location.hash : ''
+  );
+
+  const [page, setPage] = useState(initialRoute.page);
+  const [bookFilter, setBookFilter] = useState(initialRoute.bookFilter);
+  const [pillFilter, setPillFilter] = useState(initialRoute.pillFilter);
+  const [activeSection, setActiveSection] = useState(initialRoute.section);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeChapterId, setActiveChapterId] = useState('baihe');
+  const [activeChapterId, setActiveChapterId] = useState(
+    initialRoute.chapterId || 'baihe'
+  );
   const [slipIndex, setSlipIndex] = useState(0);
   const [speakingId, setSpeakingId] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimeoutRef = useRef(null);
+
+  const scrollToTarget = useCallback((section) => {
+    if (section === 'heritage') {
+      setTimeout(() => {
+        document
+          .getElementById('heritage-gallery')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (section === 'catalog') {
+      setTimeout(() => {
+        document
+          .getElementById('catalog-section')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const applyRoute = useCallback(
+    (route, shouldScroll = true) => {
+      stopCantoneseAudio();
+      setSpeakingId(null);
+      setPage(route.page);
+      setActiveSection(route.section);
+
+      if (route.page === 'article' && route.chapterId) {
+        setActiveChapterId(route.chapterId);
+        if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setBookFilter(route.bookFilter);
+        setPillFilter(route.pillFilter);
+        setSearchQuery('');
+        if (shouldScroll) scrollToTarget(route.section);
+      }
+    },
+    [scrollToTarget]
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseHashRoute(window.location.hash);
+      applyRoute(next, true);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [applyRoute]);
+
+  // Initial deep-link scroll for #/heritage or #/book/...
+  useEffect(() => {
+    if (initialRoute.section) {
+      scrollToTarget(initialRoute.section);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep document title synchronized with current chapter/view
+  useEffect(() => {
+    if (page === 'article') {
+      const ch = CHAPTERS.find((c) => c.id === activeChapterId);
+      document.title = ch
+        ? `${ch.title} · ${ch.book} — 華夏策略學`
+        : '華夏策略學 — 古典謀略與當代人生實踐';
+    } else {
+      document.title = '華夏策略學 — 古典謀略與當代人生實踐';
+    }
+  }, [page, activeChapterId]);
+
+  const navigate = useCallback(
+    (hashRoute) => {
+      const normalized = hashRoute.startsWith('#') ? hashRoute : `#${hashRoute}`;
+      const parsed = parseHashRoute(normalized);
+      if (window.location.hash !== normalized) {
+        window.location.hash = normalized;
+      } else {
+        applyRoute(parsed, true);
+      }
+    },
+    [applyRoute]
+  );
 
   const showToast = (label, detail) => {
     setToast({ label, detail });
@@ -61,33 +176,6 @@ export default function App() {
     });
   };
 
-  const handleGoHome = (nextBookFilter) => {
-    setPage('home');
-    if (nextBookFilter) setBookFilter(nextBookFilter);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleOpenChapter = (chapterId) => {
-    setActiveChapterId(chapterId);
-    setPage('article');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleScrollToHeritage = () => {
-    if (page !== 'home') {
-      setPage('home');
-      setTimeout(() => {
-        document
-          .getElementById('heritage-gallery')
-          ?.scrollIntoView({ behavior: 'smooth' });
-      }, 80);
-    } else {
-      document
-        .getElementById('heritage-gallery')
-        ?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   const q = searchQuery.trim().toLowerCase();
   const filteredChapters = CHAPTERS.filter((ch) => {
     const matchBook = bookFilter === 'all' || ch.bookId === bookFilter;
@@ -126,8 +214,8 @@ export default function App() {
       <Navbar
         page={page}
         bookFilter={bookFilter}
-        onGoHome={handleGoHome}
-        onScrollToHeritage={handleScrollToHeritage}
+        activeSection={activeSection}
+        onNavigate={navigate}
       />
 
       <main className="container">
@@ -136,7 +224,7 @@ export default function App() {
             <HeroScroll
               speakingId={speakingId}
               onSpeak={handleSpeak}
-              onOpenChapter={handleOpenChapter}
+              onNavigate={navigate}
             />
 
             {/* Situation Filter (煩惱錦囊) + Keyword Search + Daily Slip */}
@@ -148,7 +236,9 @@ export default function App() {
                       <span className="panel-dot" />
                       煩惱錦囊 · 按當下情境尋策
                     </h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                    <span
+                      style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}
+                    >
                       共 {filteredChapters.length} 篇對應策論
                     </span>
                   </div>
@@ -181,7 +271,10 @@ export default function App() {
                         key={pill}
                         type="button"
                         className={`pill-btn ${pillFilter === pill ? 'active' : ''}`}
-                        onClick={() => setPillFilter(pill)}
+                        onClick={() => {
+                          setPillFilter(pill);
+                          setActiveSection(null);
+                        }}
                       >
                         {pill}
                       </button>
@@ -200,7 +293,10 @@ export default function App() {
                       key={tab.id}
                       type="button"
                       className={`book-tab-btn ${bookFilter === tab.id ? 'active' : ''}`}
-                      onClick={() => setBookFilter(tab.id)}
+                      onClick={() => {
+                        setBookFilter(tab.id);
+                        setActiveSection(null);
+                      }}
                     >
                       {tab.label}
                     </button>
@@ -211,7 +307,9 @@ export default function App() {
               <aside className="slip-card ornate-corners">
                 <div>
                   <div className="slip-header">
-                    <span>今日一策 · 抽箋（{slipIndex + 1}/{DAILY_SLIPS.length}）</span>
+                    <span>
+                      今日一策 · 抽箋（{slipIndex + 1}/{DAILY_SLIPS.length}）
+                    </span>
                     <button
                       type="button"
                       id="btn-redraw-slip"
@@ -230,13 +328,25 @@ export default function App() {
                   <p className="slip-note">{activeSlip.note}</p>
                 </div>
 
-                <button
-                  type="button"
+                <a
+                  href={`#/chapter/${activeSlip.id}`}
                   className="slip-link"
-                  onClick={() => handleOpenChapter(activeSlip.id)}
+                  onClick={(e) => {
+                    if (
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey ||
+                      e.button !== 0
+                    ) {
+                      return;
+                    }
+                    e.preventDefault();
+                    navigate(`#/chapter/${activeSlip.id}`);
+                  }}
                 >
                   閱讀此篇完整解讀 →
-                </button>
+                </a>
               </aside>
             </section>
 
@@ -245,14 +355,27 @@ export default function App() {
             </div>
 
             {/* Chapter Catalog Grid */}
-            <section aria-labelledby="catalog-heading">
+            <section
+              id="catalog-section"
+              className="scroll-anchor"
+              aria-labelledby="catalog-heading"
+            >
               <div className="section-head">
                 <div>
                   <div className="section-kicker">
-                    EXPANDED EDITION · 鬼谷子與六韜精選十篇
+                    EXPANDED EDITION ·{' '}
+                    {bookFilter === 'guiguzi'
+                      ? '鬼谷子專卷精選'
+                      : bookFilter === 'liutao'
+                        ? '姜太公六韜專卷精選'
+                        : '鬼谷子與六韜精選十篇'}
                   </div>
                   <h2 id="catalog-heading" className="section-title">
-                    精讀策論書目
+                    {bookFilter === 'guiguzi'
+                      ? '《鬼谷子》精讀書目'
+                      : bookFilter === 'liutao'
+                        ? '《六韜》精讀書目'
+                        : '精讀策論書目'}
                   </h2>
                 </div>
                 <span className="section-hint">
@@ -263,9 +386,26 @@ export default function App() {
               {filteredChapters.length === 0 ? (
                 <div
                   className="ornate-card"
-                  style={{ padding: '44px', textAlign: 'center', color: 'var(--ink-muted)' }}
+                  style={{
+                    padding: '44px',
+                    textAlign: 'center',
+                    color: 'var(--ink-muted)',
+                  }}
                 >
-                  找不到符合「{searchQuery || pillFilter}」的策論，請試用其他關鍵詞或切換回「全部典籍」。
+                  <p style={{ margin: '0 0 16px' }}>
+                    找不到符合「{searchQuery || pillFilter}」的策論。
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      setBookFilter('all');
+                      setPillFilter('全部錦囊');
+                      setSearchQuery('');
+                    }}
+                  >
+                    重設篩選並顯示全部 {CHAPTERS.length} 篇
+                  </button>
                 </div>
               ) : (
                 <div className="chapter-grid">
@@ -275,7 +415,7 @@ export default function App() {
                       chapter={chapter}
                       speakingId={speakingId}
                       onSpeak={handleSpeak}
-                      onOpen={handleOpenChapter}
+                      onNavigate={navigate}
                     />
                   ))}
                 </div>
@@ -283,15 +423,15 @@ export default function App() {
             </section>
 
             {/* Museum & Heritage Gallery */}
-            <HeritageGallery onOpenChapter={handleOpenChapter} />
+            <HeritageGallery onNavigate={navigate} />
           </div>
         ) : (
           <ArticleView
+            key={activeChapter.id}
             chapter={activeChapter}
             speakingId={speakingId}
             onSpeak={handleSpeak}
-            onGoHome={handleGoHome}
-            onOpenChapter={handleOpenChapter}
+            onNavigate={navigate}
           />
         )}
       </main>

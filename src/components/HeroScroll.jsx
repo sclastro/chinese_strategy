@@ -1,7 +1,15 @@
 import { InlineSpeakerButton } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
 
-export function HeroScroll({ speakingId, onSpeak, onOpenChapter }) {
+export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
+  const handleChapterLink = (e, chapterId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(`#/chapter/${chapterId}`);
+  };
+
   return (
     <section className="hero-section">
       <div className="ornate-frame ornate-corners hero-scroll">
@@ -40,27 +48,48 @@ export function HeroScroll({ speakingId, onSpeak, onOpenChapter }) {
                   }}
                 />
               </span>
-              》與《鬼谷子》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話與現代實戰心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
+              》與《
+              <span className="gloss-token">
+                鬼谷子
+                <InlineSpeakerButton
+                  id="hero-speak-guiguzi"
+                  label="鬼谷子"
+                  jyutping="gwai2 guk1 zi2"
+                  isSpeaking={speakingId === 'hero-guiguzi'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSpeak({
+                      tokenId: 'hero-guiguzi',
+                      audioId: 'guiguzi',
+                      word: '鬼谷子',
+                      jyutping: 'gwai2 guk1 zi2',
+                      homophone: '鬼谷子',
+                      ttsFallbackText: '鬼谷子',
+                    });
+                  }}
+                />
+              </span>
+              》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話與現代實戰心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
             </p>
           </div>
 
           <div className="hero-actions">
-            <button
-              type="button"
+            <a
+              href="#/chapter/baihe"
               id="hero-cta-baihe"
               className="btn-primary"
-              onClick={() => onOpenChapter('baihe')}
+              onClick={(e) => handleChapterLink(e, 'baihe')}
             >
               先讀《鬼谷子・捭闔》 →
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="#/chapter/wenshi"
               id="hero-cta-wenshi"
               className="btn-secondary"
-              onClick={() => onOpenChapter('wenshi')}
+              onClick={(e) => handleChapterLink(e, 'wenshi')}
             >
               或讀《六韜・文師》
-            </button>
+            </a>
           </div>
         </div>
 
