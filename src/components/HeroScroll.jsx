@@ -1,0 +1,96 @@
+import { InlineSpeakerButton } from './SpeakerButton';
+import { assetUrl } from '../utils/assetUrl';
+
+export function HeroScroll({ speakingId, onSpeak, onOpenChapter }) {
+  return (
+    <section className="hero-section">
+      <div className="ornate-frame ornate-corners hero-scroll">
+        <div className="hero-content">
+          <div>
+            <div className="eyebrow">
+              <span className="eyebrow-line" />
+              <span>宋韻青綠・古典謀略數位館</span>
+            </div>
+
+            <h1 className="hero-title">
+              讀懂古人進退之勢，
+              <br />
+              從容行於當代人間。
+            </h1>
+
+            <p className="hero-desc">
+              精選姜子牙《六
+              <span className="gloss-token">
+                韜
+                <InlineSpeakerButton
+                  id="hero-speak-liutao"
+                  label="六韜"
+                  jyutping="luk6 tou1"
+                  isSpeaking={speakingId === 'hero-liutao'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSpeak({
+                      tokenId: 'hero-liutao',
+                      audioId: 'liutao',
+                      word: '六韜',
+                      jyutping: 'luk6 tou1',
+                      homophone: '六滔',
+                      ttsFallbackText: '六滔',
+                    });
+                  }}
+                />
+              </span>
+              》與《鬼谷子》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話與現代實戰心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
+            </p>
+          </div>
+
+          <div className="hero-actions">
+            <button
+              type="button"
+              id="hero-cta-baihe"
+              className="btn-primary"
+              onClick={() => onOpenChapter('baihe')}
+            >
+              先讀《鬼谷子・捭闔》 →
+            </button>
+            <button
+              type="button"
+              id="hero-cta-wenshi"
+              className="btn-secondary"
+              onClick={() => onOpenChapter('wenshi')}
+            >
+              或讀《六韜・文師》
+            </button>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="hero-painting-wrap">
+            <img
+              src={assetUrl('images/qianli-detail.jpg')}
+              alt="北宋王希孟《千里江山圖》青綠山水局部"
+              className="hero-painting"
+            />
+            <div className="hero-painting-veil">
+              <span className="painting-caption-tag">傳世青綠長卷</span>
+              <p className="painting-caption-title">北宋・王希孟《千里江山圖》</p>
+              <p className="painting-caption-sub">
+                北京故宮博物院藏 · 遠觀全局山勢，近察人心細微
+              </p>
+            </div>
+          </div>
+
+          <aside className="hero-bookmark-rail" aria-hidden="true">
+            <span className="vertical-text bookmark-phrase">古為今用・明心見勢</span>
+            <span
+              className="seal-outline"
+              style={{ padding: '6px 5px', fontSize: '0.78rem' }}
+            >
+              宋<br />韻
+            </span>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}

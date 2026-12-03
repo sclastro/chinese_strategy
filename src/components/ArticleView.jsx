@@ -1,0 +1,359 @@
+import { useState, useEffect } from 'react';
+import { CHAPTERS } from '../data/chapters';
+import { InlineSpeakerButton, SpeakerIcon } from './SpeakerButton';
+import { assetUrl } from '../utils/assetUrl';
+
+export function ArticleView({
+  chapter,
+  speakingId,
+  onSpeak,
+  onGoHome,
+  onOpenChapter,
+}) {
+  const [scenario, setScenario] = useState('career');
+  const [activeGloss, setActiveGloss] = useState(
+    () => Object.keys(chapter.glossary)[0] || null
+  );
+
+  useEffect(() => {
+    setActiveGloss(Object.keys(chapter.glossary)[0] || null);
+  }, [chapter.id]);
+
+  const sc = chapter.scenarios[scenario];
+  const ta = chapter.titleAudio;
+  const activeG = activeGloss ? chapter.glossary[activeGloss] : null;
+  const otherChapters = CHAPTERS.filter((c) => c.id !== chapter.id).slice(0, 3);
+
+  const titleTokenId = `article-title-${chapter.id}`;
+  const fullQuoteTokenId = `article-full-${chapter.id}`;
+
+  return (
+    <article className="article-page fade-up">
+      {/* Top Breadcrumb & Quick Chapter Bar */}
+      <div className="article-topbar">
+        <button
+          type="button"
+          id="btn-back-home"
+          className="back-btn"
+          onClick={() => onGoHome()}
+        >
+          ← 返回典籍書閣（{CHAPTERS.length} 篇總覽）
+        </button>
+
+        <div className="quick-jump" aria-label="快速切換篇章">
+          {CHAPTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`jump-pill ${item.id === chapter.id ? 'active' : ''}`}
+              onClick={() => onOpenChapter(item.id)}
+            >
+              {item.title.replace(/第.+/, '')}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Article Hero Scroll */}
+      <section className="ornate-frame ornate-corners article-hero">
+        <div className="article-hero-text">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+            <span className="mini-tag" style={{ fontWeight: 600 }}>
+              {chapter.book}
+            </span>
+            <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', letterSpacing: '0.12em' }}>
+              {chapter.volume}
+            </span>
+          </div>
+
+          <div className="article-title-wrap">
+            <h1 className="article-title">{chapter.title}</h1>
+            <button
+              type="button"
+              id="btn-speak-title"
+              className={`speak-pill ${speakingId === titleTokenId ? 'speaking' : ''}`}
+              onClick={() =>
+                onSpeak({
+                  tokenId: titleTokenId,
+                  audioId: ta.audioId,
+                  word: ta.word,
+                  jyutping: ta.jyutping,
+                  homophone: ta.homophone,
+                  ttsFallbackText: ta.tts,
+                })
+              }
+            >
+              <SpeakerIcon size={14} />
+              <span>
+                {ta.word} · {ta.jyutping}
+              </span>
+            </button>
+          </div>
+
+          <p className="article-hook">「{chapter.hook}」</p>
+
+          <div className="tag-row">
+            {chapter.pills.map((pill) => (
+              <span key={pill} className="mini-tag">
+                #{pill}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="article-hero-art">
+          <div className="hero-painting-wrap">
+            <img
+              src={assetUrl(chapter.image)}
+              alt={chapter.imageTitle}
+              className="hero-painting"
+            />
+            <div className="hero-painting-veil">
+              <p className="painting-caption-title">{chapter.imageTitle}</p>
+              <p className="painting-caption-sub">{chapter.imageCredit}</p>
+            </div>
+          </div>
+
+          <aside className="hero-bookmark-rail" aria-hidden="true">
+            <span className="vertical-text bookmark-phrase">{chapter.book}</span>
+            <span
+              className="seal-solid"
+              style={{ padding: '6px 5px', fontSize: '0.76rem' }}
+            >
+              精<br />讀
+            </span>
+          </aside>
+        </div>
+      </section>
+
+      {/* Split Reading Room: Original Quote + Cantonese Audio | Elegant Translation */}
+      <section className="reading-split">
+        <div className="ornate-card ornate-corners reading-box">
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                marginBottom: '18px',
+              }}
+            >
+              <span className="section-label-red">一、原典精選</span>
+              <button
+                type="button"
+                id="btn-speak-full-quote"
+                className={`speak-pill ${speakingId === fullQuoteTokenId ? 'speaking' : ''}`}
+                onClick={() =>
+                  onSpeak({
+                    tokenId: fullQuoteTokenId,
+                    audioId: chapter.quoteAudioId,
+                    word: `${chapter.title} · 原典全句`,
+                    jyutping: '粵語朗讀',
+                    homophone: '',
+                    ttsFallbackText: chapter.fullQuoteTTS,
+                  })
+                }
+              >
+                <SpeakerIcon size={14} />
+                <span>粵語朗讀全句</span>
+              </button>
+            </div>
+
+            <div className="quote-frame">
+              <p className="quote-text">
+                {chapter.quoteSegments.map((seg, idx) => {
+                  if (!seg.glossKey) {
+                    return <span key={idx}>{seg.text}</span>;
+                  }
+                  const g = chapter.glossary[seg.glossKey];
+                  const tokenId = `gloss-${chapter.id}-${seg.glossKey}`;
+                  return (
+                    <span key={idx} className="gloss-token">
+                      <button
+                        type="button"
+                        className={`gloss-word ${activeGloss === seg.glossKey ? 'active' : ''}`}
+                        onClick={() =>
+                          setActiveGloss(
+                            activeGloss === seg.glossKey ? null : seg.glossKey
+                          )
+                        }
+                        title="點選查看粵拼與白話釋義"
+                      >
+                        {seg.text}
+                      </button>
+                      <InlineSpeakerButton
+                        id={`btn-gloss-speak-${seg.glossKey}`}
+                        label={g.word}
+                        jyutping={g.jyutping}
+                        isSpeaking={speakingId === tokenId}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveGloss(seg.glossKey);
+                          onSpeak({
+                            tokenId,
+                            audioId: g.audioId,
+                            word: g.word,
+                            jyutping: g.jyutping,
+                            homophone: g.homophone,
+                            ttsFallbackText: g.tts,
+                          });
+                        }}
+                      />
+                    </span>
+                  );
+                })}
+              </p>
+            </div>
+
+            {activeG ? (
+              <div className="gloss-card">
+                <div className="gloss-header">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                    <span className="gloss-word-title">{activeG.word}</span>
+                    <span className="jyutping-badge">{activeG.jyutping}</span>
+                    <span className="homophone-note">近音「{activeG.homophone}」</span>
+                  </div>
+                  <button
+                    type="button"
+                    className={`speak-pill ${speakingId === `gloss-${chapter.id}-${activeGloss}` ? 'speaking' : ''}`}
+                    onClick={() =>
+                      onSpeak({
+                        tokenId: `gloss-${chapter.id}-${activeGloss}`,
+                        audioId: activeG.audioId,
+                        word: activeG.word,
+                        jyutping: activeG.jyutping,
+                        homophone: activeG.homophone,
+                        ttsFallbackText: activeG.tts,
+                      })
+                    }
+                  >
+                    <SpeakerIcon size={13} />
+                    <span>廣東話發音</span>
+                  </button>
+                </div>
+                <p className="gloss-meaning">{activeG.meaning}</p>
+              </div>
+            ) : (
+              <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginTop: '14px' }}>
+                提示：點選難字旁的揚聲器可聽廣東話讀音，點選字詞可展開粵拼與釋義。
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="ornate-card ornate-corners reading-box">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <span className="section-label-green">二、雅譯與底層心法</span>
+            <p className="translation-text">{chapter.translation}</p>
+
+            <div className="history-note">
+              <strong className="font-serif" style={{ color: '#8a622a' }}>
+                典籍淵源：
+              </strong>
+              {chapter.historyNote}
+            </div>
+          </div>
+
+          <div className="boundary-box">
+            <span
+              className="seal-outline"
+              style={{ padding: '3px 7px', fontSize: '0.74rem', flexShrink: 0, marginTop: '2px' }}
+            >
+              正道
+            </span>
+            <div>
+              <strong style={{ color: 'var(--ink-primary)' }}>策略邊界：</strong>
+              {chapter.boundary}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive 3-Scenario Tactical Application */}
+      <section className="ornate-card ornate-corners scenario-panel">
+        <div className="scenario-head">
+          <div>
+            <div className="section-label-green" style={{ marginBottom: '4px' }}>
+              三、當代情境實踐
+            </div>
+            <h2 className="section-title" style={{ fontSize: '1.48rem' }}>
+              一理通三境：現代應用拆解
+            </h2>
+          </div>
+
+          <div className="scenario-tabs" role="tablist" aria-label="實戰場景切換">
+            {['career', 'love', 'friendship'].map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`tab-scenario-${key}`}
+                aria-selected={scenario === key}
+                className={`scenario-tab ${scenario === key ? 'active' : ''}`}
+                onClick={() => setScenario(key)}
+              >
+                {chapter.scenarios[key].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div key={scenario} className="scenario-body-wrap">
+          <div className="scenario-tag">{sc.tag}</div>
+          <h3 className="scenario-headline">{sc.headline}</h3>
+          <p className="scenario-text">{sc.body}</p>
+
+          <div className="practice-box">
+            <span
+              className="panel-dot"
+              style={{ marginTop: '9px', flexShrink: 0 }}
+            />
+            <div>
+              <strong>今日微練習：</strong>
+              {sc.action}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Related Chapters */}
+      <section aria-label="延伸閱讀">
+        <div
+          style={{
+            fontSize: '0.78rem',
+            letterSpacing: '0.2em',
+            color: 'var(--ink-muted)',
+            marginBottom: '14px',
+          }}
+        >
+          延伸閱讀 · 繼續探索典籍
+        </div>
+        <div className="related-grid">
+          {otherChapters.map((other) => (
+            <button
+              key={other.id}
+              type="button"
+              className="ornate-card related-btn"
+              onClick={() => onOpenChapter(other.id)}
+            >
+              <div style={{ fontSize: '0.76rem', color: 'var(--celadon-mid)', marginBottom: '4px' }}>
+                {other.book}
+              </div>
+              <div
+                className="font-serif"
+                style={{ fontSize: '1.06rem', fontWeight: 700, color: '#16221f', marginBottom: '6px' }}
+              >
+                {other.title}
+              </div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', lineHeight: 1.6 }}>
+                {other.tagline}
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </article>
+  );
+}
