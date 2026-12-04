@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { HERITAGE_GALLERY } from '../data/heritage';
 import { assetUrl } from '../utils/assetUrl';
 
@@ -17,17 +18,25 @@ const PANORAMIC_QIANLI = {
 export function HeritageGallery({ onNavigate }) {
   const [selected, setSelected] = useState(null);
 
+  // Close modal automatically on Escape or any hash navigation
   useEffect(() => {
     if (!selected) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
     const handleKey = (e) => {
       if (e.key === 'Escape') setSelected(null);
     };
+    const handleHash = () => {
+      setSelected(null);
+    };
+
     window.addEventListener('keydown', handleKey);
+    window.addEventListener('hashchange', handleHash);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('hashchange', handleHash);
     };
   }, [selected]);
 
@@ -39,6 +48,78 @@ export function HeritageGallery({ onNavigate }) {
     setSelected(null);
     onNavigate(`#/chapter/${chapterId}`);
   };
+
+  const modalNode =
+    selected && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            className="modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-heritage-title"
+            onClick={() => setSelected(null)}
+          >
+            <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-img-stage">
+                <img src={assetUrl(selected.image)} alt={selected.title} />
+                <button
+                  type="button"
+                  className="modal-close"
+                  onClick={() => setSelected(null)}
+                  aria-label="關閉預覽"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="modal-content">
+                <div className="heritage-place" style={{ marginBottom: '6px' }}>
+                  {selected.era} · {selected.place}
+                </div>
+                <h3
+                  id="modal-heritage-title"
+                  className="font-serif"
+                  style={{
+                    fontSize: '1.32rem',
+                    margin: '0 0 10px',
+                    color: '#16221f',
+                  }}
+                >
+                  {selected.title}
+                </h3>
+                <p
+                  style={{
+                    margin: '0 0 20px',
+                    fontSize: '0.94rem',
+                    lineHeight: 1.85,
+                    color: '#34423d',
+                  }}
+                >
+                  {selected.fullDesc}
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                  <a
+                    href={`#/chapter/${selected.linkedChapterId}`}
+                    className="btn-primary"
+                    onClick={(e) =>
+                      handleLinkedChapter(e, selected.linkedChapterId)
+                    }
+                  >
+                    {selected.linkedLabel} →
+                  </a>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setSelected(null)}
+                  >
+                    返回畫廊
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <section
@@ -146,73 +227,7 @@ export function HeritageGallery({ onNavigate }) {
         ))}
       </div>
 
-      {selected && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-heritage-title"
-          onClick={() => setSelected(null)}
-        >
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-img-stage">
-              <img src={assetUrl(selected.image)} alt={selected.title} />
-              <button
-                type="button"
-                className="modal-close"
-                onClick={() => setSelected(null)}
-                aria-label="關閉預覽"
-              >
-                ×
-              </button>
-            </div>
-            <div className="modal-content">
-              <div className="heritage-place" style={{ marginBottom: '6px' }}>
-                {selected.era} · {selected.place}
-              </div>
-              <h3
-                id="modal-heritage-title"
-                className="font-serif"
-                style={{
-                  fontSize: '1.38rem',
-                  margin: '0 0 12px',
-                  color: '#16221f',
-                }}
-              >
-                {selected.title}
-              </h3>
-              <p
-                style={{
-                  margin: '0 0 22px',
-                  fontSize: '0.96rem',
-                  lineHeight: 1.9,
-                  color: '#34423d',
-                }}
-              >
-                {selected.fullDesc}
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                <a
-                  href={`#/chapter/${selected.linkedChapterId}`}
-                  className="btn-primary"
-                  onClick={(e) =>
-                    handleLinkedChapter(e, selected.linkedChapterId)
-                  }
-                >
-                  {selected.linkedLabel} →
-                </a>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setSelected(null)}
-                >
-                  返回畫廊
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {modalNode}
     </section>
   );
 }
