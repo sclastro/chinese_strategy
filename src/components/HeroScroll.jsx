@@ -69,7 +69,7 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                   }}
                 />
               </span>
-              》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話與現代實戰心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
+              》、《孫子兵法》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話、實戰對話與現代心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
             </p>
           </div>
 
@@ -83,12 +83,12 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
               先讀《鬼谷子・捭闔》 →
             </a>
             <a
-              href="#/chapter/wenshi"
-              id="hero-cta-wenshi"
+              href="#/chapter/shiji"
+              id="hero-cta-shiji"
               className="btn-secondary"
-              onClick={(e) => handleChapterLink(e, 'wenshi')}
+              onClick={(e) => handleChapterLink(e, 'shiji')}
             >
-              或讀《六韜・文師》
+              新篇《孫子兵法・始計》
             </a>
           </div>
         </div>

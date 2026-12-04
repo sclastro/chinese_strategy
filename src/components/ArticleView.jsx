@@ -365,6 +365,23 @@ export function ArticleView({ chapter, speakingId, onSpeak, onNavigate }) {
           <h3 className="scenario-headline">{sc.headline}</h3>
           <p className="scenario-text">{sc.body}</p>
 
+          {sc.dialogue && (
+            <div className="dialogue-compare-grid" aria-label="實戰對話對照">
+              <div className="dialogue-card dialogue-card-avoid">
+                <div className="dialogue-label dialogue-label-avoid">
+                  <span>✕</span> 常見踩坑說法
+                </div>
+                <p className="dialogue-quote">{sc.dialogue.avoid}</p>
+              </div>
+              <div className="dialogue-card dialogue-card-better">
+                <div className="dialogue-label dialogue-label-better">
+                  <span>✓</span> 策略高情商說法
+                </div>
+                <p className="dialogue-quote">{sc.dialogue.better}</p>
+              </div>
+            </div>
+          )}
+
           <div className="practice-box">
             <span
               className="panel-dot"

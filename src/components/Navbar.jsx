@@ -121,6 +121,16 @@ export function Navbar({
             六韜
           </a>
           <a
+            href="#/book/sunzi"
+            id="nav-sunzi"
+            className={`nav-btn ${
+              page === 'home' && bookFilter === 'sunzi' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/book/sunzi')}
+          >
+            孫子兵法
+          </a>
+          <a
             href="#/heritage"
             id="nav-heritage"
             className={`nav-btn ${

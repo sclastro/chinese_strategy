@@ -1,3 +1,6 @@
+import { SUNZI_CHAPTERS } from './sunziChapters';
+import { CHAPTER_DIALOGUES } from './dialogues';
+
 export const ALL_PILLS = [
   '全部錦囊',
   '向上管理',
@@ -8,6 +11,8 @@ export const ALL_PILLS = [
   '個人格局',
   '社交破冰',
   '深度信任',
+  '決策止損',
+  '主導節奏',
 ];
 
 export const DAILY_SLIPS = [
@@ -24,16 +29,34 @@ export const DAILY_SLIPS = [
     note: '先想這件事如何令同行者受益，局勢自會向你傾斜。',
   },
   {
+    id: 'shiji',
+    book: '《孫子兵法・始計》',
+    quote: '多算勝，少算不勝，而況於無算乎！',
+    note: '重大抉擇前先算清底線與籌碼，勝過盲目衝鋒。',
+  },
+  {
     id: 'fanying',
     book: '《鬼谷子・反應》',
     quote: '欲聞其聲，反默；欲張，反瞼。',
     note: '越急於知道答案的時刻，越需要沉住氣靜觀。',
   },
   {
+    id: 'mougong',
+    book: '《孫子兵法・謀攻》',
+    quote: '不戰而屈人之兵，善之善者也。',
+    note: '最高明的說服，是把對立化為彼此都能受益的共識。',
+  },
+  {
     id: 'neijian',
     book: '《鬼谷子・內楗》',
     quote: '遠而親者，有陰德也；近而疏者，志不合也。',
     note: '真正長久的親近，源於不張揚的體諒與志趣相投。',
+  },
+  {
+    id: 'xushi',
+    book: '《孫子兵法・虛實》',
+    quote: '故善戰者，致人而不致於人。',
+    note: '安頓好自身生活重心，方能掌握關係與工作的主動節奏。',
   },
   {
     id: 'feiqian',
@@ -46,6 +69,12 @@ export const DAILY_SLIPS = [
     book: '《六韜・六守》',
     quote: '富之而觀其無犯，貴之而觀其無驕。',
     note: '真正的分寸感，是在順風處仍不失溫厚與清醒。',
+  },
+  {
+    id: 'junzheng',
+    book: '《孫子兵法・軍爭》',
+    quote: '其疾如風，其徐如林，侵掠如火，不動如山。',
+    note: '遇急事守得住定力，見良機果斷出手，動靜皆宜。',
   },
   {
     id: 'lunjiang',
@@ -61,7 +90,7 @@ export const DAILY_SLIPS = [
   },
 ];
 
-export const CHAPTERS = [
+const BASE_CHAPTERS = [
   // ======================== 鬼谷子（5篇） ========================
   {
     id: 'baihe',
@@ -862,3 +891,19 @@ export const CHAPTERS = [
       '「五材十過」最好的用法是八分自省、二分觀人。先修得臨危不亂之「智」與待人不欺之「信」，人生格局自會豁然開朗。',
   },
 ];
+
+const ENRICHED_BASE = BASE_CHAPTERS.map((ch) => {
+  const dlg = CHAPTER_DIALOGUES[ch.id];
+  if (!dlg) return ch;
+  return {
+    ...ch,
+    scenarios: {
+      career: { ...ch.scenarios.career, dialogue: dlg.career },
+      love: { ...ch.scenarios.love, dialogue: dlg.love },
+      friendship: { ...ch.scenarios.friendship, dialogue: dlg.friendship },
+    },
+  };
+});
+
+export const CHAPTERS = [...ENRICHED_BASE, ...SUNZI_CHAPTERS];
+

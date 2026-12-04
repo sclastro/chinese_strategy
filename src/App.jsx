@@ -18,7 +18,10 @@ function parseHashRoute(hashStr) {
   }
   if (clean.startsWith('book/')) {
     const book = clean.slice(5);
-    const valid = book === 'guiguzi' || book === 'liutao' ? book : 'all';
+    const valid =
+      book === 'guiguzi' || book === 'liutao' || book === 'sunzi'
+        ? book
+        : 'all';
     return { page: 'home', bookFilter: valid, pillFilter: '全部錦囊', section: 'catalog', chapterId: null };
   }
   if (clean.startsWith('pill/')) {
@@ -230,10 +233,13 @@ export default function App() {
       ...ch.pills,
       ch.scenarios.career.headline,
       ch.scenarios.career.body,
+      ch.scenarios.career.dialogue?.better || '',
       ch.scenarios.love.headline,
       ch.scenarios.love.body,
+      ch.scenarios.love.dialogue?.better || '',
       ch.scenarios.friendship.headline,
       ch.scenarios.friendship.body,
+      ch.scenarios.friendship.dialogue?.better || '',
     ]
       .join(' ')
       .toLowerCase();
@@ -242,6 +248,7 @@ export default function App() {
 
   const guiguziCount = CHAPTERS.filter((c) => c.bookId === 'guiguzi').length;
   const liutaoCount = CHAPTERS.filter((c) => c.bookId === 'liutao').length;
+  const sunziCount = CHAPTERS.filter((c) => c.bookId === 'sunzi').length;
 
   const activeChapter =
     CHAPTERS.find((c) => c.id === activeChapterId) || CHAPTERS[0];
@@ -292,7 +299,7 @@ export default function App() {
                       className="search-input"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="搜尋關鍵詞：如「拒絕」「讚美」「曖昧」「上司」「信任」「小人」…"
+                      placeholder="搜尋關鍵詞：如「轉工」「拒絕」「讚美」「曖昧」「上司」「信任」…"
                       aria-label="搜尋策略篇章"
                     />
                     {searchQuery && (
@@ -330,6 +337,7 @@ export default function App() {
                     { id: 'all', label: `全部典籍（${CHAPTERS.length}）` },
                     { id: 'guiguzi', label: `鬼谷子（${guiguziCount}）` },
                     { id: 'liutao', label: `姜太公六韜（${liutaoCount}）` },
+                    { id: 'sunzi', label: `孫子兵法（${sunziCount}）` },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -405,19 +413,23 @@ export default function App() {
               <div className="section-head">
                 <div>
                   <div className="section-kicker">
-                    EXPANDED EDITION ·{' '}
+                    THREE PILLARS ·{' '}
                     {bookFilter === 'guiguzi'
                       ? '鬼谷子專卷精選'
                       : bookFilter === 'liutao'
                         ? '姜太公六韜專卷精選'
-                        : '鬼谷子與六韜精選十篇'}
+                        : bookFilter === 'sunzi'
+                          ? '孫子兵法專卷精選'
+                          : `鬼谷子・六韜・孫子兵法精選（${CHAPTERS.length} 篇）`}
                   </div>
                   <h2 id="catalog-heading" className="section-title">
                     {bookFilter === 'guiguzi'
                       ? '《鬼谷子》精讀書目'
                       : bookFilter === 'liutao'
                         ? '《六韜》精讀書目'
-                        : '精讀策論書目'}
+                        : bookFilter === 'sunzi'
+                          ? '《孫子兵法》精讀書目'
+                          : '精讀策論書目'}
                   </h2>
                 </div>
                 <span className="section-hint">
@@ -493,7 +505,7 @@ export default function App() {
             華夏策略學 · 宋韻青綠典藏版
           </div>
           <div className="footer-credits">
-            畫作與古蹟影像來源：北宋王希孟《千里江山圖》（北京故宮博物院藏，公共領域）、北宋郭熙《早春圖》與范寬《溪山行旅圖》（台北故宮博物院藏，公共領域）、南宋馬遠《山徑春行圖》與《高士觀梅圖》（公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡（公共領域）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
+            畫作與古蹟影像來源：北宋王希孟《千里江山圖》與五代董源《瀟湘圖》（北京故宮博物院藏，公共領域）、北宋郭熙《早春圖》、范寬《溪山行旅圖》、南宋馬遠《山徑春行圖》、夏圭《溪山清遠圖》與李唐《萬壑松風圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》（公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
           </div>
         </div>
       </footer>
