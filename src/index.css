@@ -330,7 +330,14 @@ button {
   white-space: nowrap;
 }
 
-.font-step-btn:hover:not(:disabled) {
+@media (hover: hover) {
+  .font-step-btn:hover:not(:disabled) {
+    background: var(--celadon-deep);
+    color: #f7f4ed;
+  }
+}
+
+.font-step-btn:active:not(:disabled) {
   background: var(--celadon-deep);
   color: #f7f4ed;
 }
@@ -516,7 +523,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 72%;
   transition: transform 6s ease;
 }
 
@@ -1648,7 +1655,7 @@ button {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
-    padding: 10px 0 9px;
+    padding: 10px 0 11px;
   }
 
   .header-top-row {
@@ -1657,13 +1664,27 @@ button {
 
   .nav-links {
     width: 100%;
-    justify-content: space-between;
-    border-top: 1px solid #e6dfd2;
-    padding-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(235, 229, 217, 0.62);
+    border: 1px solid #dfd7c7;
+  }
+
+  .nav-btn {
+    text-align: center;
+    padding: 7px 6px;
+    border-radius: 9px;
+  }
+
+  .nav-btn.active {
+    box-shadow: 0 2px 8px -2px rgba(25, 59, 53, 0.35);
   }
 
   .scroll-anchor {
-    scroll-margin-top: 122px;
+    scroll-margin-top: 130px;
   }
 }
 
