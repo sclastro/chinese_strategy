@@ -6,12 +6,20 @@ import { HeroScroll } from './components/HeroScroll';
 import { ChapterCard } from './components/ChapterCard';
 import { HeritageGallery } from './components/HeritageGallery';
 import { ArticleView } from './components/ArticleView';
+import { StrategyQuiz } from './components/StrategyQuiz';
+import { GlossaryView } from './components/GlossaryView';
 import { AudioToast } from './components/AudioToast';
 
 function parseHashRoute(hashStr) {
   const clean = (hashStr || '').replace(/^#\/?/, '').trim();
   if (!clean) {
     return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+  }
+  if (clean === 'quiz') {
+    return { page: 'quiz', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+  }
+  if (clean === 'glossary') {
+    return { page: 'glossary', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
   }
   if (clean === 'heritage') {
     return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: 'heritage', chapterId: null };
@@ -123,6 +131,8 @@ export default function App() {
       if (route.page === 'article' && route.chapterId) {
         setActiveChapterId(route.chapterId);
         if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (route.page === 'quiz' || route.page === 'glossary') {
+        if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setBookFilter(route.bookFilter);
         setPillFilter(route.pillFilter);
@@ -150,13 +160,17 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep document title synchronized with current chapter/view
+  // Keep document title synchronized with current view
   useEffect(() => {
     if (page === 'article') {
       const ch = CHAPTERS.find((c) => c.id === activeChapterId);
       document.title = ch
         ? `${ch.title} · ${ch.book} — 華夏策略學`
         : '華夏策略學 — 古典謀略與當代人生實踐';
+    } else if (page === 'quiz') {
+      document.title = '華夏策略人格自測 — 華夏策略學';
+    } else if (page === 'glossary') {
+      document.title = '古籍難字・香港粵語發音詞典 — 華夏策略學';
     } else {
       document.title = '華夏策略學 — 古典謀略與當代人生實踐';
     }
@@ -275,6 +289,51 @@ export default function App() {
               onSpeak={handleSpeak}
               onNavigate={navigate}
             />
+
+            {/* Signature Interactive Features Strip */}
+            <section className="feature-strip" aria-label="特色互動專區">
+              <a
+                href="#/quiz"
+                id="home-card-quiz"
+                className="ornate-card ornate-corners feature-entry-card"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate('#/quiz');
+                }}
+              >
+                <div className="feature-entry-head">
+                  <span className="seal-outline feature-seal">自測</span>
+                  <span className="feature-kicker">6 題情境 · 2 分鐘</span>
+                </div>
+                <h2 className="feature-title">華夏策略人格自測</h2>
+                <p className="feature-desc">
+                  測出你屬於「渭水垂釣」、「鬼谷捭闔」、「孫子廟算」定係「青綠柔化」型，獲取專屬盲點提醒與必讀書單。
+                </p>
+                <span className="read-cta">開始測驗 →</span>
+              </a>
+
+              <a
+                href="#/glossary"
+                id="home-card-glossary"
+                className="ornate-card ornate-corners feature-entry-card"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate('#/glossary');
+                }}
+              >
+                <div className="feature-entry-head">
+                  <span className="seal-solid feature-seal">粵音</span>
+                  <span className="feature-kicker">全站生僻字正音庫</span>
+                </div>
+                <h2 className="feature-title">古籍難字・香港粵語詞典</h2>
+                <p className="feature-desc">
+                  一次收錄「捭闔」、「反瞼」、「內楗」、「飛箝」、「僥倖」、「以迂為直」等難字粵拼、近音與真人感廣東話讀音。
+                </p>
+                <span className="read-cta">翻閱詞典 →</span>
+              </a>
+            </section>
 
             {/* Situation Filter (煩惱錦囊) + Keyword Search + Daily Slip */}
             <section className="control-grid" aria-label="煩惱錦囊與今日一策">
@@ -479,6 +538,14 @@ export default function App() {
             {/* Museum & Heritage Gallery */}
             <HeritageGallery onNavigate={navigate} />
           </div>
+        ) : page === 'quiz' ? (
+          <StrategyQuiz onNavigate={navigate} />
+        ) : page === 'glossary' ? (
+          <GlossaryView
+            speakingId={speakingId}
+            onSpeak={handleSpeak}
+            onNavigate={navigate}
+          />
         ) : (
           <ArticleView
             key={activeChapter.id}

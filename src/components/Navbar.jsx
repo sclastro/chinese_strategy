@@ -7,7 +7,6 @@ const FONT_SIZE_LABELS = {
 
 export function Navbar({
   page,
-  bookFilter,
   activeSection,
   fontSize,
   onDecreaseFont,
@@ -90,9 +89,8 @@ export function Navbar({
             href="#/"
             id="nav-all"
             className={`nav-btn ${
-              page === 'home' &&
-              bookFilter === 'all' &&
-              activeSection !== 'heritage'
+              (page === 'home' && activeSection !== 'heritage') ||
+              page === 'article'
                 ? 'active'
                 : ''
             }`}
@@ -101,34 +99,20 @@ export function Navbar({
             典籍書閣
           </a>
           <a
-            href="#/book/guiguzi"
-            id="nav-guiguzi"
-            className={`nav-btn ${
-              page === 'home' && bookFilter === 'guiguzi' ? 'active' : ''
-            }`}
-            onClick={(e) => handleLink(e, '#/book/guiguzi')}
+            href="#/quiz"
+            id="nav-quiz"
+            className={`nav-btn ${page === 'quiz' ? 'active' : ''}`}
+            onClick={(e) => handleLink(e, '#/quiz')}
           >
-            鬼谷子
+            策略自測
           </a>
           <a
-            href="#/book/liutao"
-            id="nav-liutao"
-            className={`nav-btn ${
-              page === 'home' && bookFilter === 'liutao' ? 'active' : ''
-            }`}
-            onClick={(e) => handleLink(e, '#/book/liutao')}
+            href="#/glossary"
+            id="nav-glossary"
+            className={`nav-btn ${page === 'glossary' ? 'active' : ''}`}
+            onClick={(e) => handleLink(e, '#/glossary')}
           >
-            六韜
-          </a>
-          <a
-            href="#/book/sunzi"
-            id="nav-sunzi"
-            className={`nav-btn ${
-              page === 'home' && bookFilter === 'sunzi' ? 'active' : ''
-            }`}
-            onClick={(e) => handleLink(e, '#/book/sunzi')}
-          >
-            孫子兵法
+            粵音詞典
           </a>
           <a
             href="#/heritage"
