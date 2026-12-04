@@ -1913,8 +1913,8 @@ button {
    ========================================================================== */
 .feature-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin-top: 22px;
 }
 
@@ -2177,9 +2177,9 @@ button {
   margin-bottom: 4px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .feature-strip {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2596,6 +2596,242 @@ button {
     font-size: 1.12rem;
   }
 }
+
+/* ==========================================================================
+   Phase 5: Pain-Point Prescription View (#/rx)
+   ========================================================================== */
+.rx-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 22px;
+  margin-top: 22px;
+  align-items: start;
+}
+
+.rx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rx-pick-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid #dfd7c6;
+  background: #fcfaf4;
+  color: var(--ink-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rx-pick-btn.active {
+  border-color: var(--celadon-deep);
+  background: var(--celadon-soft);
+  box-shadow: 0 10px 22px -14px rgba(25, 59, 53, 0.32);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rx-pick-btn:hover {
+    border-color: var(--celadon-mid);
+    background: #f5f2e9;
+  }
+}
+
+.rx-pick-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rx-pick-num {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--vermilion);
+  letter-spacing: 0.12em;
+}
+
+.rx-pick-title {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.rx-pick-tag {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.rx-detail-card {
+  padding: 28px 30px;
+  position: sticky;
+  top: 94px;
+}
+
+.rx-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e7dfd0;
+  margin-bottom: 18px;
+}
+
+.rx-seal {
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rx-detail-kicker {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--celadon-mid);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.rx-detail-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.48;
+  color: var(--ink-primary);
+}
+
+.rx-diagnosis-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #faf6ed;
+  border: 1px solid #e7dcc8;
+  margin-bottom: 18px;
+}
+
+.rx-diagnosis-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.85;
+  color: var(--ink-secondary);
+}
+
+.rx-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.rx-chapter-link {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.rx-chapter-main {
+  border-color: rgba(25, 59, 53, 0.28);
+  background: linear-gradient(160deg, #faf8f2 0%, #eff4f1 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rx-chapter-link:hover {
+    border-color: var(--celadon-deep);
+    transform: translateY(-2px);
+  }
+}
+
+.rx-role-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rx-role-badge {
+  padding: 2px 7px;
+  font-size: 0.72rem;
+}
+
+.rx-book-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.rx-chapter-name {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.rx-chapter-why {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.rx-golden-box {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--celadon-soft);
+  border: 1px solid var(--celadon-border);
+}
+
+.rx-golden-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rx-golden-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.88;
+  color: var(--celadon-deep);
+}
+
+@media (max-width: 960px) {
+  .rx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rx-detail-card {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .rx-detail-card {
+    padding: 22px 18px;
+  }
+
+  .rx-pair-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rx-detail-title {
+    font-size: 1.15rem;
+  }
+}
+
 
 
 

@@ -1,5 +1,6 @@
 import { SUNZI_CHAPTERS } from './sunziChapters';
 import { PERSUASION_CHAPTERS } from './persuasionChapters';
+import { ADVANCED_CHAPTERS } from './advancedChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 
 export const ALL_PILLS = [
@@ -42,6 +43,12 @@ export const DAILY_SLIPS = [
     note: '聽見一片讚美時多照一面鏡子，珍惜那個願意講真話的人。',
   },
   {
+    id: 'dixi',
+    book: '《鬼谷子・抵巇》',
+    quote: '巇始有朕，可抵而塞，可抵而卻，可抵而息。',
+    note: '趁關係或專案的裂痕還只有一毫米時，主動溫柔修補最省力。',
+  },
+  {
     id: 'fanying',
     book: '《鬼谷子・反應》',
     quote: '欲聞其聲，反默；欲張，反瞼。',
@@ -54,10 +61,22 @@ export const DAILY_SLIPS = [
     note: '對方情緒緊繃時先暖場破冰，再從他最在乎的長遠未來切入。',
   },
   {
+    id: 'juepian',
+    book: '《鬼谷子・決篇》',
+    quote: '決情定疑，萬事之機，以正亂治。',
+    note: '終結內耗的最好方式，是設下期限、看清實情、落子無悔。',
+  },
+  {
     id: 'mougong',
     book: '《孫子兵法・謀攻》',
     quote: '不戰而屈人之兵，善之善者也。',
     note: '最高明的說服，是把對立化為彼此都能受益的共識。',
+  },
+  {
+    id: 'faqi',
+    book: '《六韜・武韜・發啟》',
+    quote: '信蓋天下，然後能約天下；事而不疑，則天運不能移。',
+    note: '把信用與口碑修得穩如磐石，時勢起落皆無法動搖你的底氣。',
   },
   {
     id: 'neijian',
@@ -70,6 +89,12 @@ export const DAILY_SLIPS = [
     book: '《戰國策・馮諼客孟嘗君》',
     quote: '狡兔有三窟，僅得免其死耳。今君有一窟，未得高枕而臥也。',
     note: '順境時替自己留好多元支點與口碑退路，方能臨危不亂。',
+  },
+  {
+    id: 'linzhan',
+    book: '《六韜・豹韜・林戰》',
+    quote: '晝廣旌旗，屯陣而進，以防不測。',
+    note: '身處資訊混亂的是非局，凡事透明留痕、不孤軍冒進最能自保。',
   },
   {
     id: 'xushi',
@@ -930,8 +955,16 @@ const ENRICHED_BASE = BASE_CHAPTERS.map((ch) => {
   };
 });
 
+const GUIGUZI_BASE = ENRICHED_BASE.filter((c) => c.bookId === 'guiguzi');
+const LIUTAO_BASE = ENRICHED_BASE.filter((c) => c.bookId === 'liutao');
+const GUIGUZI_ADV = ADVANCED_CHAPTERS.filter((c) => c.bookId === 'guiguzi');
+const LIUTAO_ADV = ADVANCED_CHAPTERS.filter((c) => c.bookId === 'liutao');
+
 export const CHAPTERS = [
-  ...ENRICHED_BASE,
+  ...GUIGUZI_BASE,
+  ...GUIGUZI_ADV,
+  ...LIUTAO_BASE,
+  ...LIUTAO_ADV,
   ...SUNZI_CHAPTERS,
   ...PERSUASION_CHAPTERS,
 ];

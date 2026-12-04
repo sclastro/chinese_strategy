@@ -10,12 +10,16 @@ import { ArticleView } from './components/ArticleView';
 import { StrategyQuiz } from './components/StrategyQuiz';
 import { GlossaryView } from './components/GlossaryView';
 import { ThirtySixView } from './components/ThirtySixView';
+import { PrescriptionView } from './components/PrescriptionView';
 import { AudioToast } from './components/AudioToast';
 
 function parseHashRoute(hashStr) {
   const clean = (hashStr || '').replace(/^#\/?/, '').trim();
   if (!clean) {
     return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+  }
+  if (clean === 'rx') {
+    return { page: 'rx', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
   }
   if (clean === '36') {
     return { page: 'thirtysix', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
@@ -214,6 +218,7 @@ export default function App() {
         markChapterRead(route.chapterId);
         if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (
+        route.page === 'rx' ||
         route.page === 'quiz' ||
         route.page === 'glossary' ||
         route.page === 'thirtysix'
@@ -251,6 +256,8 @@ export default function App() {
       document.title = ch
         ? `${ch.title} · ${ch.book} — 華夏策略學`
         : '華夏策略學 — 古典謀略與當代人生實踐';
+    } else if (page === 'rx') {
+      document.title = '痛點處方籤 — 華夏策略學';
     } else if (page === 'thirtysix') {
       document.title = '《三十六計》精選速查卡 — 華夏策略學';
     } else if (page === 'quiz') {
@@ -387,8 +394,31 @@ export default function App() {
               onNavigate={navigate}
             />
 
-            {/* Signature Interactive Features Strip (3 Cards) */}
+            {/* Signature Interactive Features Strip (4 Cards: 4-col desktop, 2x2 Fold/tablet, 1-col mobile) */}
             <section className="feature-strip" aria-label="特色互動專區">
+              <a
+                href="#/rx"
+                id="home-card-rx"
+                className="ornate-card ornate-corners feature-entry-card"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate('#/rx');
+                }}
+              >
+                <div>
+                  <div className="feature-entry-head">
+                    <span className="seal-solid feature-seal">處方</span>
+                    <span className="feature-kicker">12 帖解憂 · 一鍵配策</span>
+                  </div>
+                  <h2 className="feature-title">痛點處方籤</h2>
+                  <p className="feature-desc">
+                    臨時加單、轉工內耗、曖昧拉扯、朋友情勒——點選困擾即開「主輔雙策＋即用金句」。
+                  </p>
+                </div>
+                <span className="read-cta">立即開方 →</span>
+              </a>
+
               <a
                 href="#/36"
                 id="home-card-36"
@@ -401,7 +431,7 @@ export default function App() {
               >
                 <div>
                   <div className="feature-entry-head">
-                    <span className="seal-solid feature-seal">錦囊</span>
+                    <span className="seal-outline feature-seal">錦囊</span>
                     <span className="feature-kicker">精選 12 計 · 一分鐘速查</span>
                   </div>
                   <h2 className="feature-title">《三十六計》速查卡</h2>
@@ -448,11 +478,11 @@ export default function App() {
                 <div>
                   <div className="feature-entry-head">
                     <span className="seal-solid feature-seal">粵音</span>
-                    <span className="feature-kicker">61 組生僻字正音庫</span>
+                    <span className="feature-kicker">73 組生僻字正音庫</span>
                   </div>
                   <h2 className="feature-title">古籍難字粵語詞典</h2>
                   <p className="feature-desc">
-                    一次收錄捭闔、馮諼、說難、昳麗、媼、逆鱗、以迂為直等粵拼、近音與廣東話讀音。
+                    一次收錄捭闔、抵巇、豹韜、馮諼、說難、昳麗、逆鱗等粵拼、近音與廣東話讀音。
                   </p>
                 </div>
                 <span className="read-cta">翻閱詞典 →</span>
@@ -682,6 +712,8 @@ export default function App() {
             {/* Museum & Heritage Gallery */}
             <HeritageGallery onNavigate={navigate} />
           </div>
+        ) : page === 'rx' ? (
+          <PrescriptionView onNavigate={navigate} />
         ) : page === 'thirtysix' ? (
           <ThirtySixView
             speakingId={speakingId}
@@ -728,7 +760,7 @@ export default function App() {
             華夏策略學 · 宋韻青綠典藏版
           </div>
           <div className="footer-credits">
-            畫作與古蹟影像來源：唐閻立本《步輦圖》、五代董源《瀟湘圖》、北宋王希孟《千里江山圖》與趙佶《聽琴圖》（北京故宮博物院藏，公共領域）、北宋郭熙《早春圖》、范寬《溪山行旅圖》、趙佶《文會圖》、南宋馬遠《山徑春行圖》、夏圭《溪山清遠圖》與李唐《萬壑松風圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》（公共領域）、南宋陳容《九龍圖》（波士頓美術館藏，公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
+            畫作與古蹟影像來源：唐閻立本《步輦圖》、五代董源《瀟湘圖》、北宋王希孟《千里江山圖》與趙佶《聽琴圖》（北京故宮博物院藏，公共領域）、五代巨然《秋山問道圖》、北宋郭熙《早春圖》、范寬《溪山行旅圖》、趙佶《文會圖》、南宋馬遠《山徑春行圖》、馬麟《靜聽松風圖》、夏圭《溪山清遠圖》、李唐《萬壑松風圖》與元代倪瓚《容膝齋圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》與元代吳鎮《漁父圖》（公共領域）、南宋陳容《九龍圖》（波士頓美術館藏，公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
           </div>
         </div>
       </footer>
