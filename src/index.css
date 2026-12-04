@@ -2499,4 +2499,84 @@ button {
   }
 }
 
+/* ==========================================================================
+   Phase 3B: Historical Story Theater & Heritage Dynasty Timeline
+   ========================================================================== */
+.story-theater-card {
+  margin-top: 24px;
+  padding: 26px 28px;
+  background: linear-gradient(135deg, #fbf8f1 0%, #f5efe2 100%);
+  border: 1px solid #dfd2ba;
+}
+
+.story-theater-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.story-theater-seal {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.story-theater-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--gold-dark, #8a622a);
+  font-weight: 600;
+}
+
+.story-theater-title {
+  margin: 3px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  color: var(--ink-primary);
+  letter-spacing: 0.06em;
+}
+
+.story-theater-body {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.92;
+  color: var(--ink-secondary);
+}
+
+.heritage-era-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 22px 0 18px;
+}
+
+.heritage-era-label {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.heritage-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 680px) {
+  .story-theater-card {
+    padding: 20px 18px;
+  }
+
+  .story-theater-title {
+    font-size: 1.12rem;
+  }
+}
+
+
 

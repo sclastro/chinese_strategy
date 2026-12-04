@@ -32,7 +32,11 @@ function parseHashRoute(hashStr) {
   if (clean.startsWith('book/')) {
     const book = clean.slice(5);
     const valid =
-      book === 'guiguzi' || book === 'liutao' || book === 'sunzi' || book === 'saved'
+      book === 'guiguzi' ||
+      book === 'liutao' ||
+      book === 'sunzi' ||
+      book === 'zhanguoce' ||
+      book === 'saved'
         ? book
         : 'all';
     return { page: 'home', bookFilter: valid, pillFilter: '全部錦囊', section: 'catalog', chapterId: null };
@@ -350,6 +354,7 @@ export default function App() {
   const guiguziCount = CHAPTERS.filter((c) => c.bookId === 'guiguzi').length;
   const liutaoCount = CHAPTERS.filter((c) => c.bookId === 'liutao').length;
   const sunziCount = CHAPTERS.filter((c) => c.bookId === 'sunzi').length;
+  const zhanguoceCount = CHAPTERS.filter((c) => c.bookId === 'zhanguoce').length;
   const savedCount = readingState.bookmarks.filter((id) =>
     CHAPTERS.some((c) => c.id === id)
   ).length;
@@ -443,11 +448,11 @@ export default function App() {
                 <div>
                   <div className="feature-entry-head">
                     <span className="seal-solid feature-seal">粵音</span>
-                    <span className="feature-kicker">47 組生僻字正音庫</span>
+                    <span className="feature-kicker">61 組生僻字正音庫</span>
                   </div>
                   <h2 className="feature-title">古籍難字粵語詞典</h2>
                   <p className="feature-desc">
-                    一次收錄捭闔、反瞼、內楗、僥倖、以迂為直、金蟬脫殼等粵拼、近音與廣東話讀音。
+                    一次收錄捭闔、馮諼、說難、昳麗、媼、逆鱗、以迂為直等粵拼、近音與廣東話讀音。
                   </p>
                 </div>
                 <span className="read-cta">翻閱詞典 →</span>
@@ -477,7 +482,7 @@ export default function App() {
                       className="search-input"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="搜尋關鍵詞：如「轉工」「拒絕」「讚美」「曖昧」「上司」「信任」…"
+                      placeholder="搜尋關鍵詞：如「轉工」「逆鱗」「破冰」「曖昧」「上司」「三窟」…"
                       aria-label="搜尋策略篇章"
                     />
                     {searchQuery && (
@@ -516,6 +521,7 @@ export default function App() {
                     { id: 'guiguzi', label: `鬼谷子（${guiguziCount}）` },
                     { id: 'liutao', label: `姜太公六韜（${liutaoCount}）` },
                     { id: 'sunzi', label: `孫子兵法（${sunziCount}）` },
+                    { id: 'zhanguoce', label: `戰國策・韓非子（${zhanguoceCount}）` },
                     { id: 'saved', label: `★ 已收藏（${savedCount}）` },
                   ].map((tab) => (
                     <button
@@ -593,16 +599,18 @@ export default function App() {
               <div className="section-head">
                 <div>
                   <div className="section-kicker">
-                    THREE PILLARS ·{' '}
+                    FOUR PILLARS ·{' '}
                     {bookFilter === 'guiguzi'
                       ? '鬼谷子專卷精選'
                       : bookFilter === 'liutao'
                         ? '姜太公六韜專卷精選'
                         : bookFilter === 'sunzi'
                           ? '孫子兵法專卷精選'
-                          : bookFilter === 'saved'
-                            ? '個人書籤收藏夾'
-                            : `鬼谷子・六韜・孫子兵法精選（${CHAPTERS.length} 篇）`}
+                          : bookFilter === 'zhanguoce'
+                            ? '戰國策・韓非子歷史說服專欄'
+                            : bookFilter === 'saved'
+                              ? '個人書籤收藏夾'
+                              : `鬼谷子・六韜・孫子・戰國策韓非子（${CHAPTERS.length} 篇）`}
                   </div>
                   <h2 id="catalog-heading" className="section-title">
                     {bookFilter === 'guiguzi'
@@ -611,9 +619,11 @@ export default function App() {
                         ? '《六韜》精讀書目'
                         : bookFilter === 'sunzi'
                           ? '《孫子兵法》精讀書目'
-                          : bookFilter === 'saved'
-                            ? '★ 我的收藏策論'
-                            : '精讀策論書目'}
+                          : bookFilter === 'zhanguoce'
+                            ? '《戰國策・韓非子》歷史說服專欄'
+                            : bookFilter === 'saved'
+                              ? '★ 我的收藏策論'
+                              : '精讀策論書目'}
                   </h2>
                 </div>
 
@@ -718,7 +728,7 @@ export default function App() {
             華夏策略學 · 宋韻青綠典藏版
           </div>
           <div className="footer-credits">
-            畫作與古蹟影像來源：北宋王希孟《千里江山圖》與五代董源《瀟湘圖》（北京故宮博物院藏，公共領域）、北宋郭熙《早春圖》、范寬《溪山行旅圖》、南宋馬遠《山徑春行圖》、夏圭《溪山清遠圖》與李唐《萬壑松風圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》（公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
+            畫作與古蹟影像來源：唐閻立本《步輦圖》、五代董源《瀟湘圖》、北宋王希孟《千里江山圖》與趙佶《聽琴圖》（北京故宮博物院藏，公共領域）、北宋郭熙《早春圖》、范寬《溪山行旅圖》、趙佶《文會圖》、南宋馬遠《山徑春行圖》、夏圭《溪山清遠圖》與李唐《萬壑松風圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》（公共領域）、南宋陳容《九龍圖》（波士頓美術館藏，公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
           </div>
         </div>
       </footer>

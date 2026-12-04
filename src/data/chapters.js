@@ -1,4 +1,5 @@
 import { SUNZI_CHAPTERS } from './sunziChapters';
+import { PERSUASION_CHAPTERS } from './persuasionChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 
 export const ALL_PILLS = [
@@ -35,10 +36,22 @@ export const DAILY_SLIPS = [
     note: '重大抉擇前先算清底線與籌碼，勝過盲目衝鋒。',
   },
   {
+    id: 'zouji',
+    book: '《戰國策・鄒忌諷齊王納諫》',
+    quote: '吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，欲有求於我也。',
+    note: '聽見一片讚美時多照一面鏡子，珍惜那個願意講真話的人。',
+  },
+  {
     id: 'fanying',
     book: '《鬼谷子・反應》',
     quote: '欲聞其聲，反默；欲張，反瞼。',
     note: '越急於知道答案的時刻，越需要沉住氣靜觀。',
+  },
+  {
+    id: 'chulong',
+    book: '《戰國策・觸龍說趙太后》',
+    quote: '父母之愛子，則為之計深遠。',
+    note: '對方情緒緊繃時先暖場破冰，再從他最在乎的長遠未來切入。',
   },
   {
     id: 'mougong',
@@ -53,10 +66,22 @@ export const DAILY_SLIPS = [
     note: '真正長久的親近，源於不張揚的體諒與志趣相投。',
   },
   {
+    id: 'fengxuan',
+    book: '《戰國策・馮諼客孟嘗君》',
+    quote: '狡兔有三窟，僅得免其死耳。今君有一窟，未得高枕而臥也。',
+    note: '順境時替自己留好多元支點與口碑退路，方能臨危不亂。',
+  },
+  {
     id: 'xushi',
     book: '《孫子兵法・虛實》',
     quote: '故善戰者，致人而不致於人。',
     note: '安頓好自身生活重心，方能掌握關係與工作的主動節奏。',
+  },
+  {
+    id: 'shuonan',
+    book: '《韓非子・說難》',
+    quote: '凡說之難，在知所說之心，可以吾說當之。',
+    note: '開口勸說之前，先看清對方真正在乎什麼，避開其尊嚴逆鱗。',
   },
   {
     id: 'feiqian',
@@ -905,5 +930,9 @@ const ENRICHED_BASE = BASE_CHAPTERS.map((ch) => {
   };
 });
 
-export const CHAPTERS = [...ENRICHED_BASE, ...SUNZI_CHAPTERS];
+export const CHAPTERS = [
+  ...ENRICHED_BASE,
+  ...SUNZI_CHAPTERS,
+  ...PERSUASION_CHAPTERS,
+];
 

@@ -72,7 +72,7 @@ export function ArticleView({
               className={`jump-pill ${item.id === chapter.id ? 'active' : ''}`}
               onClick={(e) => handleLink(e, `#/chapter/${item.id}`)}
             >
-              {item.title.replace(/第.+/, '')}
+              {item.shortTitle || item.title.replace(/第.+/, '')}
             </a>
           ))}
         </div>
@@ -360,6 +360,27 @@ export function ArticleView({
           </div>
         </div>
       </section>
+
+      {/* Optional 1-Minute Historical Story Theater */}
+      {chapter.storyTheater && (
+        <section
+          className="ornate-card ornate-corners story-theater-card"
+          aria-label="一分鐘歷史小劇場"
+        >
+          <div className="story-theater-head">
+            <span className="seal-solid story-theater-seal">典故</span>
+            <div>
+              <div className="story-theater-kicker">
+                HISTORICAL SCENE · 一分鐘歷史小劇場
+              </div>
+              <h2 className="story-theater-title">
+                {chapter.storyTheater.title}
+              </h2>
+            </div>
+          </div>
+          <p className="story-theater-body">{chapter.storyTheater.body}</p>
+        </section>
+      )}
 
       {/* Interactive 3-Scenario Tactical Application */}
       <section className="ornate-card ornate-corners scenario-panel">

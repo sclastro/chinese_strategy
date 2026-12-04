@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { HERITAGE_GALLERY } from '../data/heritage';
+import { HERITAGE_ERAS, HERITAGE_GALLERY } from '../data/heritage';
 import { assetUrl } from '../utils/assetUrl';
 
 const PANORAMIC_QIANLI = {
   id: 'qianli-panorama',
+  dynastyTag: '北宋 · 政和',
   title: '北宋・王希孟《千里江山圖》全景長卷',
   era: '北宋政和三年 · 1113 年',
   place: '北京故宮博物院藏 · 公共領域',
@@ -17,6 +18,12 @@ const PANORAMIC_QIANLI = {
 
 export function HeritageGallery({ onNavigate }) {
   const [selected, setSelected] = useState(null);
+  const [eraFilter, setEraFilter] = useState('all');
+
+  const visibleItems =
+    eraFilter === 'all'
+      ? HERITAGE_GALLERY
+      : HERITAGE_GALLERY.filter((item) => item.dynastyId === eraFilter);
 
   // Close modal automatically on Escape or any hash navigation
   useEffect(() => {
@@ -72,8 +79,13 @@ export function HeritageGallery({ onNavigate }) {
                 </button>
               </div>
               <div className="modal-content">
-                <div className="heritage-place" style={{ marginBottom: '6px' }}>
-                  {selected.era} · {selected.place}
+                <div className="heritage-modal-meta">
+                  {selected.dynastyTag && (
+                    <span className="mini-tag">{selected.dynastyTag}</span>
+                  )}
+                  <span className="heritage-place">
+                    {selected.era} · {selected.place}
+                  </span>
                 </div>
                 <h3
                   id="modal-heritage-title"
@@ -141,7 +153,7 @@ export function HeritageGallery({ onNavigate }) {
           </h2>
         </div>
         <span className="section-hint">
-          點選古蹟或傳世名畫，可放大細賞並閱讀對應策略
+          依朝代脈絡瀏覽，點選名畫或古蹟可放大細賞並直達對應策論
         </span>
       </div>
 
@@ -194,8 +206,28 @@ export function HeritageGallery({ onNavigate }) {
         </div>
       </button>
 
+      {/* Dynasty Timeline Filter Strip */}
+      <div className="heritage-era-bar" role="tablist" aria-label="按朝代篩選古蹟畫卷">
+        <span className="heritage-era-label">朝代脈絡：</span>
+        <div className="pill-wrap">
+          {HERITAGE_ERAS.map((era) => (
+            <button
+              key={era.id}
+              type="button"
+              id={`heritage-era-${era.id}`}
+              role="tab"
+              aria-selected={eraFilter === era.id}
+              className={`pill-btn ${eraFilter === era.id ? 'active' : ''}`}
+              onClick={() => setEraFilter(era.id)}
+            >
+              {era.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="heritage-grid">
-        {HERITAGE_GALLERY.map((item) => (
+        {visibleItems.map((item) => (
           <article
             key={item.id}
             id={`heritage-card-${item.id}`}
@@ -216,10 +248,10 @@ export function HeritageGallery({ onNavigate }) {
                 alt={item.title}
                 className="heritage-img"
               />
-              <span className="heritage-era-pill">{item.era}</span>
+              <span className="heritage-era-pill">{item.dynastyTag}</span>
             </div>
             <div className="heritage-body">
-              <div className="heritage-place">{item.place}</div>
+              <div className="heritage-place">{item.era} · {item.place}</div>
               <h3 className="heritage-title">{item.title}</h3>
               <p className="heritage-desc">{item.shortDesc}</p>
             </div>
