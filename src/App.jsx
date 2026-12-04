@@ -36,6 +36,18 @@ function parseHashRoute(hashStr) {
   return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
 }
 
+const FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+function getInitialFontSize() {
+  if (typeof window === 'undefined') return 'md';
+  try {
+    const saved = window.localStorage.getItem('chinese-strategy-font-size');
+    return FONT_SIZES.includes(saved) ? saved : 'md';
+  } catch {
+    return 'md';
+  }
+}
+
 export default function App() {
   const initialRoute = parseHashRoute(
     typeof window !== 'undefined' ? window.location.hash : ''
@@ -49,10 +61,36 @@ export default function App() {
   const [activeChapterId, setActiveChapterId] = useState(
     initialRoute.chapterId || 'baihe'
   );
+  const [fontSize, setFontSize] = useState(getInitialFontSize);
   const [slipIndex, setSlipIndex] = useState(0);
   const [speakingId, setSpeakingId] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.fontSize = fontSize;
+    try {
+      window.localStorage.setItem('chinese-strategy-font-size', fontSize);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [fontSize]);
+
+  const handleDecreaseFont = () => {
+    setFontSize((curr) => {
+      const idx = FONT_SIZES.indexOf(curr);
+      return idx > 0 ? FONT_SIZES[idx - 1] : curr;
+    });
+  };
+
+  const handleIncreaseFont = () => {
+    setFontSize((curr) => {
+      const idx = FONT_SIZES.indexOf(curr);
+      return idx < FONT_SIZES.length - 1 ? FONT_SIZES[idx + 1] : curr;
+    });
+  };
+
+  const handleResetFont = () => setFontSize('md');
 
   const scrollToTarget = useCallback((section) => {
     if (section === 'heritage') {
@@ -215,6 +253,10 @@ export default function App() {
         page={page}
         bookFilter={bookFilter}
         activeSection={activeSection}
+        fontSize={fontSize}
+        onDecreaseFont={handleDecreaseFont}
+        onResetFont={handleResetFont}
+        onIncreaseFont={handleIncreaseFont}
         onNavigate={navigate}
       />
 
