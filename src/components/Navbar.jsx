@@ -99,6 +99,14 @@ export function Navbar({
             典籍書閣
           </a>
           <a
+            href="#/36"
+            id="nav-36"
+            className={`nav-btn ${page === 'thirtysix' ? 'active' : ''}`}
+            onClick={(e) => handleLink(e, '#/36')}
+          >
+            三十六計
+          </a>
+          <a
             href="#/quiz"
             id="nav-quiz"
             className={`nav-btn ${page === 'quiz' ? 'active' : ''}`}

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { CHAPTERS } from '../data/chapters';
+import { THIRTY_SIX_CARDS } from '../data/thirtySix';
 import { SpeakerIcon } from './SpeakerButton';
 
 function buildGlossaryEntries() {
@@ -41,7 +42,6 @@ function buildGlossaryEntries() {
   seen.add('guiguzi');
 
   CHAPTERS.forEach((ch) => {
-    // Include titleAudio if distinct
     const ta = ch.titleAudio;
     if (ta && !seen.has(ta.audioId)) {
       seen.add(ta.audioId);
@@ -60,7 +60,6 @@ function buildGlossaryEntries() {
       });
     }
 
-    // Include all difficult classical glossary entries
     Object.entries(ch.glossary || {}).forEach(([gKey, g]) => {
       if (seen.has(g.audioId)) return;
       seen.add(g.audioId);
@@ -77,6 +76,24 @@ function buildGlossaryEntries() {
         chapterId: ch.id,
         chapterTitle: ch.title,
       });
+    });
+  });
+
+  THIRTY_SIX_CARDS.forEach((s) => {
+    if (seen.has(s.audioId)) return;
+    seen.add(s.audioId);
+    list.push({
+      key: `strat-${s.id}`,
+      word: s.name,
+      audioId: s.audioId,
+      jyutping: s.jyutping,
+      homophone: s.homophone,
+      tts: s.name,
+      meaning: `${s.number}（${s.category}）：${s.essence}`,
+      bookId: 'thirtysix',
+      bookLabel: '三十六計',
+      chapterId: s.linkedChapterId,
+      chapterTitle: s.linkedLabel.replace(/^深入精讀：/, ''),
     });
   });
 
@@ -160,6 +177,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
               { id: 'guiguzi', label: '鬼谷子' },
               { id: 'liutao', label: '六韜' },
               { id: 'sunzi', label: '孫子兵法' },
+              { id: 'thirtysix', label: '三十六計' },
             ].map((b) => (
               <button
                 key={b.id}

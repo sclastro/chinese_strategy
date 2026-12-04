@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ALL_PILLS, CHAPTERS, DAILY_SLIPS } from './data/chapters';
 import { playCantoneseAudio, stopCantoneseAudio } from './utils/cantoneseAudio';
+import { loadReadingState, saveReadingState } from './utils/readingStorage';
 import { Navbar } from './components/Navbar';
 import { HeroScroll } from './components/HeroScroll';
 import { ChapterCard } from './components/ChapterCard';
@@ -8,12 +9,16 @@ import { HeritageGallery } from './components/HeritageGallery';
 import { ArticleView } from './components/ArticleView';
 import { StrategyQuiz } from './components/StrategyQuiz';
 import { GlossaryView } from './components/GlossaryView';
+import { ThirtySixView } from './components/ThirtySixView';
 import { AudioToast } from './components/AudioToast';
 
 function parseHashRoute(hashStr) {
   const clean = (hashStr || '').replace(/^#\/?/, '').trim();
   if (!clean) {
     return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
+  }
+  if (clean === '36') {
+    return { page: 'thirtysix', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
   }
   if (clean === 'quiz') {
     return { page: 'quiz', bookFilter: 'all', pillFilter: '全部錦囊', section: null, chapterId: null };
@@ -27,7 +32,7 @@ function parseHashRoute(hashStr) {
   if (clean.startsWith('book/')) {
     const book = clean.slice(5);
     const valid =
-      book === 'guiguzi' || book === 'liutao' || book === 'sunzi'
+      book === 'guiguzi' || book === 'liutao' || book === 'sunzi' || book === 'saved'
         ? book
         : 'all';
     return { page: 'home', bookFilter: valid, pillFilter: '全部錦囊', section: 'catalog', chapterId: null };
@@ -73,6 +78,19 @@ export default function App() {
     initialRoute.chapterId || 'baihe'
   );
   const [fontSize, setFontSize] = useState(getInitialFontSize);
+  const [readingState, setReadingState] = useState(() => {
+    const base = loadReadingState();
+    if (
+      initialRoute.page === 'article' &&
+      initialRoute.chapterId &&
+      !base.readIds.includes(initialRoute.chapterId)
+    ) {
+      const next = { ...base, readIds: [...base.readIds, initialRoute.chapterId] };
+      saveReadingState(next);
+      return next;
+    }
+    return base;
+  });
   const [slipIndex, setSlipIndex] = useState(0);
   const [speakingId, setSpeakingId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -86,6 +104,65 @@ export default function App() {
       // Ignore storage restrictions
     }
   }, [fontSize]);
+
+  const updateReadingState = useCallback((updater) => {
+    setReadingState((prev) => {
+      const next = updater(prev);
+      saveReadingState(next);
+      return next;
+    });
+  }, []);
+
+  const markChapterRead = useCallback(
+    (chapterId) => {
+      updateReadingState((prev) =>
+        prev.readIds.includes(chapterId)
+          ? prev
+          : { ...prev, readIds: [...prev.readIds, chapterId] }
+      );
+    },
+    [updateReadingState]
+  );
+
+  const handleToggleBookmark = useCallback(
+    (chapterId) => {
+      updateReadingState((prev) => {
+        const exists = prev.bookmarks.includes(chapterId);
+        return {
+          ...prev,
+          bookmarks: exists
+            ? prev.bookmarks.filter((id) => id !== chapterId)
+            : [...prev.bookmarks, chapterId],
+        };
+      });
+    },
+    [updateReadingState]
+  );
+
+  const handleToggleRead = useCallback(
+    (chapterId) => {
+      updateReadingState((prev) => {
+        const exists = prev.readIds.includes(chapterId);
+        return {
+          ...prev,
+          readIds: exists
+            ? prev.readIds.filter((id) => id !== chapterId)
+            : [...prev.readIds, chapterId],
+        };
+      });
+    },
+    [updateReadingState]
+  );
+
+  const handleSaveNote = useCallback(
+    (chapterId, text) => {
+      updateReadingState((prev) => ({
+        ...prev,
+        notes: { ...prev.notes, [chapterId]: text },
+      }));
+    },
+    [updateReadingState]
+  );
 
   const handleDecreaseFont = () => {
     setFontSize((curr) => {
@@ -130,8 +207,13 @@ export default function App() {
 
       if (route.page === 'article' && route.chapterId) {
         setActiveChapterId(route.chapterId);
+        markChapterRead(route.chapterId);
         if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (route.page === 'quiz' || route.page === 'glossary') {
+      } else if (
+        route.page === 'quiz' ||
+        route.page === 'glossary' ||
+        route.page === 'thirtysix'
+      ) {
         if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setBookFilter(route.bookFilter);
@@ -140,7 +222,7 @@ export default function App() {
         if (shouldScroll) scrollToTarget(route.section);
       }
     },
-    [scrollToTarget]
+    [scrollToTarget, markChapterRead]
   );
 
   useEffect(() => {
@@ -152,7 +234,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [applyRoute]);
 
-  // Initial deep-link scroll for #/heritage or #/book/...
   useEffect(() => {
     if (initialRoute.section) {
       scrollToTarget(initialRoute.section);
@@ -160,13 +241,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep document title synchronized with current view
   useEffect(() => {
     if (page === 'article') {
       const ch = CHAPTERS.find((c) => c.id === activeChapterId);
       document.title = ch
         ? `${ch.title} · ${ch.book} — 華夏策略學`
         : '華夏策略學 — 古典謀略與當代人生實踐';
+    } else if (page === 'thirtysix') {
+      document.title = '《三十六計》精選速查卡 — 華夏策略學';
     } else if (page === 'quiz') {
       document.title = '華夏策略人格自測 — 華夏策略學';
     } else if (page === 'glossary') {
@@ -233,7 +315,12 @@ export default function App() {
 
   const q = searchQuery.trim().toLowerCase();
   const filteredChapters = CHAPTERS.filter((ch) => {
-    const matchBook = bookFilter === 'all' || ch.bookId === bookFilter;
+    const matchBook =
+      bookFilter === 'all'
+        ? true
+        : bookFilter === 'saved'
+          ? readingState.bookmarks.includes(ch.id)
+          : ch.bookId === bookFilter;
     const matchPill =
       pillFilter === '全部錦囊' || ch.pills.includes(pillFilter);
     if (!matchBook || !matchPill) return false;
@@ -263,6 +350,12 @@ export default function App() {
   const guiguziCount = CHAPTERS.filter((c) => c.bookId === 'guiguzi').length;
   const liutaoCount = CHAPTERS.filter((c) => c.bookId === 'liutao').length;
   const sunziCount = CHAPTERS.filter((c) => c.bookId === 'sunzi').length;
+  const savedCount = readingState.bookmarks.filter((id) =>
+    CHAPTERS.some((c) => c.id === id)
+  ).length;
+  const readCount = readingState.readIds.filter((id) =>
+    CHAPTERS.some((c) => c.id === id)
+  ).length;
 
   const activeChapter =
     CHAPTERS.find((c) => c.id === activeChapterId) || CHAPTERS[0];
@@ -272,7 +365,6 @@ export default function App() {
     <div>
       <Navbar
         page={page}
-        bookFilter={bookFilter}
         activeSection={activeSection}
         fontSize={fontSize}
         onDecreaseFont={handleDecreaseFont}
@@ -290,8 +382,31 @@ export default function App() {
               onNavigate={navigate}
             />
 
-            {/* Signature Interactive Features Strip */}
+            {/* Signature Interactive Features Strip (3 Cards) */}
             <section className="feature-strip" aria-label="特色互動專區">
+              <a
+                href="#/36"
+                id="home-card-36"
+                className="ornate-card ornate-corners feature-entry-card"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate('#/36');
+                }}
+              >
+                <div>
+                  <div className="feature-entry-head">
+                    <span className="seal-solid feature-seal">錦囊</span>
+                    <span className="feature-kicker">精選 12 計 · 一分鐘速查</span>
+                  </div>
+                  <h2 className="feature-title">《三十六計》速查卡</h2>
+                  <p className="feature-desc">
+                    以逸待勞、暗度陳倉、欲擒故縱、金蟬脫殼——含粵語讀音、現代正用與反制自保法。
+                  </p>
+                </div>
+                <span className="read-cta">打開錦囊 →</span>
+              </a>
+
               <a
                 href="#/quiz"
                 id="home-card-quiz"
@@ -302,14 +417,16 @@ export default function App() {
                   navigate('#/quiz');
                 }}
               >
-                <div className="feature-entry-head">
-                  <span className="seal-outline feature-seal">自測</span>
-                  <span className="feature-kicker">6 題情境 · 2 分鐘</span>
+                <div>
+                  <div className="feature-entry-head">
+                    <span className="seal-outline feature-seal">自測</span>
+                    <span className="feature-kicker">6 題情境 · 2 分鐘</span>
+                  </div>
+                  <h2 className="feature-title">華夏策略人格自測</h2>
+                  <p className="feature-desc">
+                    測出你屬於「渭水垂釣」、「鬼谷捭闔」、「孫子廟算」定係「青綠柔化」型與必讀書單。
+                  </p>
                 </div>
-                <h2 className="feature-title">華夏策略人格自測</h2>
-                <p className="feature-desc">
-                  測出你屬於「渭水垂釣」、「鬼谷捭闔」、「孫子廟算」定係「青綠柔化」型，獲取專屬盲點提醒與必讀書單。
-                </p>
                 <span className="read-cta">開始測驗 →</span>
               </a>
 
@@ -323,14 +440,16 @@ export default function App() {
                   navigate('#/glossary');
                 }}
               >
-                <div className="feature-entry-head">
-                  <span className="seal-solid feature-seal">粵音</span>
-                  <span className="feature-kicker">全站生僻字正音庫</span>
+                <div>
+                  <div className="feature-entry-head">
+                    <span className="seal-solid feature-seal">粵音</span>
+                    <span className="feature-kicker">47 組生僻字正音庫</span>
+                  </div>
+                  <h2 className="feature-title">古籍難字粵語詞典</h2>
+                  <p className="feature-desc">
+                    一次收錄捭闔、反瞼、內楗、僥倖、以迂為直、金蟬脫殼等粵拼、近音與廣東話讀音。
+                  </p>
                 </div>
-                <h2 className="feature-title">古籍難字・香港粵語詞典</h2>
-                <p className="feature-desc">
-                  一次收錄「捭闔」、「反瞼」、「內楗」、「飛箝」、「僥倖」、「以迂為直」等難字粵拼、近音與真人感廣東話讀音。
-                </p>
                 <span className="read-cta">翻閱詞典 →</span>
               </a>
             </section>
@@ -397,10 +516,12 @@ export default function App() {
                     { id: 'guiguzi', label: `鬼谷子（${guiguziCount}）` },
                     { id: 'liutao', label: `姜太公六韜（${liutaoCount}）` },
                     { id: 'sunzi', label: `孫子兵法（${sunziCount}）` },
+                    { id: 'saved', label: `★ 已收藏（${savedCount}）` },
                   ].map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
+                      id={`book-tab-${tab.id}`}
                       className={`book-tab-btn ${bookFilter === tab.id ? 'active' : ''}`}
                       onClick={() => {
                         setBookFilter(tab.id);
@@ -479,7 +600,9 @@ export default function App() {
                         ? '姜太公六韜專卷精選'
                         : bookFilter === 'sunzi'
                           ? '孫子兵法專卷精選'
-                          : `鬼谷子・六韜・孫子兵法精選（${CHAPTERS.length} 篇）`}
+                          : bookFilter === 'saved'
+                            ? '個人書籤收藏夾'
+                            : `鬼谷子・六韜・孫子兵法精選（${CHAPTERS.length} 篇）`}
                   </div>
                   <h2 id="catalog-heading" className="section-title">
                     {bookFilter === 'guiguzi'
@@ -488,12 +611,18 @@ export default function App() {
                         ? '《六韜》精讀書目'
                         : bookFilter === 'sunzi'
                           ? '《孫子兵法》精讀書目'
-                          : '精讀策論書目'}
+                          : bookFilter === 'saved'
+                            ? '★ 我的收藏策論'
+                            : '精讀策論書目'}
                   </h2>
                 </div>
-                <span className="section-hint">
-                  點選卡片進入精讀，或直接按篇名旁揚聲器聽廣東話讀音
-                </span>
+
+                <div className="progress-pill" id="reading-progress-pill">
+                  <span>已讀進度</span>
+                  <strong>
+                    {readCount} / {CHAPTERS.length} 篇
+                  </strong>
+                </div>
               </div>
 
               {filteredChapters.length === 0 ? (
@@ -506,7 +635,9 @@ export default function App() {
                   }}
                 >
                   <p style={{ margin: '0 0 16px' }}>
-                    找不到符合「{searchQuery || pillFilter}」的策論。
+                    {bookFilter === 'saved'
+                      ? '你尚未收藏任何策論，點選卡片右上角「☆」即可加入書籤。'
+                      : `找不到符合「${searchQuery || pillFilter}」的策論。`}
                   </p>
                   <button
                     type="button"
@@ -527,6 +658,9 @@ export default function App() {
                       key={chapter.id}
                       chapter={chapter}
                       speakingId={speakingId}
+                      isBookmarked={readingState.bookmarks.includes(chapter.id)}
+                      isRead={readingState.readIds.includes(chapter.id)}
+                      onToggleBookmark={handleToggleBookmark}
                       onSpeak={handleSpeak}
                       onNavigate={navigate}
                     />
@@ -538,6 +672,12 @@ export default function App() {
             {/* Museum & Heritage Gallery */}
             <HeritageGallery onNavigate={navigate} />
           </div>
+        ) : page === 'thirtysix' ? (
+          <ThirtySixView
+            speakingId={speakingId}
+            onSpeak={handleSpeak}
+            onNavigate={navigate}
+          />
         ) : page === 'quiz' ? (
           <StrategyQuiz onNavigate={navigate} />
         ) : page === 'glossary' ? (
@@ -551,6 +691,12 @@ export default function App() {
             key={activeChapter.id}
             chapter={activeChapter}
             speakingId={speakingId}
+            isBookmarked={readingState.bookmarks.includes(activeChapter.id)}
+            isRead={readingState.readIds.includes(activeChapter.id)}
+            note={readingState.notes[activeChapter.id] || ''}
+            onToggleBookmark={handleToggleBookmark}
+            onToggleRead={handleToggleRead}
+            onSaveNote={handleSaveNote}
             onSpeak={handleSpeak}
             onNavigate={navigate}
           />

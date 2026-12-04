@@ -1,7 +1,15 @@
 import { InlineSpeakerButton } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
 
-export function ChapterCard({ chapter, speakingId, onSpeak, onNavigate }) {
+export function ChapterCard({
+  chapter,
+  speakingId,
+  isBookmarked,
+  isRead,
+  onToggleBookmark,
+  onSpeak,
+  onNavigate,
+}) {
   const ta = chapter.titleAudio;
   const tokenId = `card-audio-${chapter.id}`;
   const href = `#/chapter/${chapter.id}`;
@@ -28,7 +36,25 @@ export function ChapterCard({ chapter, speakingId, onSpeak, onNavigate }) {
             className="chapter-thumb"
           />
           <div className="chapter-thumb-overlay">
-            <span className="book-badge">{chapter.book}</span>
+            <div className="chapter-thumb-top">
+              <span className="book-badge">{chapter.book}</span>
+              <div className="card-status-actions">
+                {isRead && <span className="read-badge">已讀</span>}
+                <button
+                  type="button"
+                  id={`btn-bookmark-card-${chapter.id}`}
+                  className={`bookmark-icon-btn ${isBookmarked ? 'active' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleBookmark(chapter.id);
+                  }}
+                  title={isBookmarked ? '取消收藏' : '加入收藏書籤'}
+                  aria-label={isBookmarked ? `取消收藏${chapter.title}` : `收藏${chapter.title}`}
+                >
+                  {isBookmarked ? '★' : '☆'}
+                </button>
+              </div>
+            </div>
             <span className="art-credit-mini">{chapter.imageTitle}</span>
           </div>
         </div>

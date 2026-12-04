@@ -18,7 +18,18 @@ function getSmartRelatedChapters(current) {
   return scored.slice(0, 3).map((s) => s.item);
 }
 
-export function ArticleView({ chapter, speakingId, onSpeak, onNavigate }) {
+export function ArticleView({
+  chapter,
+  speakingId,
+  isBookmarked,
+  isRead,
+  note,
+  onToggleBookmark,
+  onToggleRead,
+  onSaveNote,
+  onSpeak,
+  onNavigate,
+}) {
   const [scenario, setScenario] = useState('career');
   const [activeGloss, setActiveGloss] = useState(
     () => Object.keys(chapter.glossary)[0] || null
@@ -118,6 +129,25 @@ export function ArticleView({ chapter, speakingId, onSpeak, onNavigate }) {
               <span>
                 {ta.word} · {ta.jyutping}
               </span>
+            </button>
+          </div>
+
+          <div className="article-action-row">
+            <button
+              type="button"
+              id="btn-article-bookmark"
+              className={`status-pill-btn ${isBookmarked ? 'active-gold' : ''}`}
+              onClick={() => onToggleBookmark(chapter.id)}
+            >
+              <span>{isBookmarked ? '★ 已收藏策論' : '☆ 收藏策論'}</span>
+            </button>
+            <button
+              type="button"
+              id="btn-article-read"
+              className={`status-pill-btn ${isRead ? 'active-celadon' : ''}`}
+              onClick={() => onToggleRead(chapter.id)}
+            >
+              <span>{isRead ? '✓ 已標記已讀' : '標記已讀'}</span>
             </button>
           </div>
 
@@ -393,6 +423,31 @@ export function ArticleView({ chapter, speakingId, onSpeak, onNavigate }) {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Private Local Reflection Notepad */}
+      <section className="ornate-card note-pad-card" aria-labelledby="note-heading">
+        <div className="note-pad-head">
+          <div>
+            <div className="section-label-green" style={{ marginBottom: '2px' }}>
+              四、私人修習筆記
+            </div>
+            <h2 id="note-heading" className="note-pad-title">
+              記下你的實踐心得（僅儲存於你的瀏覽器本機）
+            </h2>
+          </div>
+          {note && note.trim() && (
+            <span className="note-saved-badge">✓ 已自動儲存</span>
+          )}
+        </div>
+        <textarea
+          id="article-private-note"
+          className="note-textarea"
+          rows={3}
+          value={note || ''}
+          onChange={(e) => onSaveNote(chapter.id, e.target.value)}
+          placeholder={`寫下你把〈${chapter.title}〉應用在職場、感情或交友後的觀察與收穫…`}
+        />
       </section>
 
       {/* Smart Related Chapters */}
