@@ -2297,14 +2297,19 @@ button {
   background: #faf8f2;
   color: var(--ink-primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 
-.quiz-option-btn:hover,
-.quiz-option-btn.selected {
+.quiz-option-btn.selected,
+.quiz-option-btn:active {
   border-color: var(--celadon-deep);
   background: var(--celadon-soft);
-  transform: translateX(3px);
+}
+
+.quiz-option-btn:focus-visible {
+  outline: 2px solid var(--celadon-mid);
+  outline-offset: 2px;
 }
 
 .quiz-opt-index {
@@ -2321,12 +2326,26 @@ button {
   justify-content: center;
   flex-shrink: 0;
   margin-top: 2px;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.quiz-option-btn:hover .quiz-opt-index,
-.quiz-option-btn.selected .quiz-opt-index {
+.quiz-option-btn.selected .quiz-opt-index,
+.quiz-option-btn:active .quiz-opt-index {
   background: var(--celadon-deep);
   color: #f7f4ed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-option-btn:hover {
+    border-color: var(--celadon-deep);
+    background: var(--celadon-soft);
+    transform: translateX(3px);
+  }
+
+  .quiz-option-btn:hover .quiz-opt-index {
+    background: var(--celadon-deep);
+    color: #f7f4ed;
+  }
 }
 
 .quiz-opt-text {

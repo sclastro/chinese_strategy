@@ -27,7 +27,10 @@ export function StrategyQuiz({ onNavigate }) {
   const isFinished = step >= total;
   const currentQ = QUIZ_QUESTIONS[step];
 
-  const handleSelect = (archetype) => {
+  const handleSelect = (archetype, btnEl) => {
+    if (btnEl && typeof btnEl.blur === 'function') {
+      btnEl.blur();
+    }
     const nextAnswers = [...answers];
     nextAnswers[step] = archetype;
     setAnswers(nextAnswers);
@@ -238,16 +241,16 @@ export function StrategyQuiz({ onNavigate }) {
           {currentQ.prompt}
         </h1>
 
-        <div className="quiz-options">
+        <div key={currentQ.id} className="quiz-options">
           {currentQ.options.map((opt, idx) => (
             <button
-              key={idx}
+              key={`${currentQ.id}-${idx}`}
               type="button"
               id={`quiz-opt-${idx}`}
               className={`quiz-option-btn ${
                 answers[step] === opt.archetype ? 'selected' : ''
               }`}
-              onClick={() => handleSelect(opt.archetype)}
+              onClick={(e) => handleSelect(opt.archetype, e.currentTarget)}
             >
               <span className="quiz-opt-index">
                 {['甲', '乙', '丙', '丁'][idx]}
