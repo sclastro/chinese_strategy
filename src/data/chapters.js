@@ -2,6 +2,7 @@ import { SUNZI_CHAPTERS } from './sunziChapters';
 import { PERSUASION_CHAPTERS } from './persuasionChapters';
 import { ADVANCED_CHAPTERS } from './advancedChapters';
 import { CULTIVATION_CHAPTERS } from './cultivationChapters';
+import { STATION7_SUNZI, STATION7_ZHANGUOCE } from './station7Chapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
 import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
@@ -165,6 +166,42 @@ export const DAILY_SLIPS = [
     book: '《六韜・上賢》',
     quote: '明君審察其行，不惑於虛譽。',
     note: '聽其言不如觀其行，別被動聽的包裝遮蔽了真實判斷。',
+  },
+  {
+    id: 'tangju',
+    book: '《戰國策・唐雎不辱使命》',
+    quote: '伏屍二人，流血五步，天下縞素，今日是也。',
+    note: '平日待人以禮，但在核心尊嚴與原則底線上，切忌一味退讓。',
+  },
+  {
+    id: 'huashe',
+    book: '《戰國策・畫蛇添足》',
+    quote: '蛇固無足，子安能為之足？為蛇足者，終亡其酒。',
+    note: '既已達標或局面已穩，便應見好就收，別因多做一步毀掉成果。',
+  },
+  {
+    id: 'wudu',
+    book: '《韓非子・五蠹》',
+    quote: '世異則事異，事異則備變。',
+    note: '別抱著過往的偶然紅利當成鐵律，環境已變，方法便須跟著迭代。',
+  },
+  {
+    id: 'zuozhan',
+    book: '《孫子兵法・作戰》',
+    quote: '兵聞拙速，未睹巧之久也。故兵貴勝，不貴久。',
+    note: '與其追求完美卻拖垮銳氣，不如先拿八十分成果快速推進止損。',
+  },
+  {
+    id: 'jiubian',
+    book: '《孫子兵法・九變》',
+    quote: '途有所不由，地有所不爭；智者之慮，必雜於利害。',
+    note: '順境時多想三分風險，逆境時多看三分生機，並敢放棄無謂之爭。',
+  },
+  {
+    id: 'yongjian',
+    book: '《孫子兵法・用間》',
+    quote: '先知者，不可取於鬼神，必取於人，知敵之情者也。',
+    note: '重大抉擇前別靠猜想或運氣，多向有真實經驗的過來人核實一手實情。',
   },
 ];
 
@@ -1006,7 +1043,7 @@ const FAMILY_FEATURED_IDS = new Set([
   'chuaimo',
 ]);
 
-const RAW_CHAPTERS = [
+const RAW_LEGACY_CHAPTERS = [
   ...GUIGUZI_BASE,
   ...GUIGUZI_ADV,
   ...LIUTAO_BASE,
@@ -1015,37 +1052,48 @@ const RAW_CHAPTERS = [
   ...PERSUASION_CHAPTERS,
 ];
 
-export const CHAPTERS = [
-  ...RAW_CHAPTERS.map((ch) => {
-    const extra = FOUR_REALMS_MAP[ch.id];
-    if (!extra) return ch;
-    const pills =
-      FAMILY_FEATURED_IDS.has(ch.id) && !ch.pills.includes('家庭親子')
-        ? [...ch.pills, '家庭親子']
-        : ch.pills;
+const ENRICHED_LEGACY = RAW_LEGACY_CHAPTERS.map((ch) => {
+  const extra = FOUR_REALMS_MAP[ch.id];
+  if (!extra) return ch;
+  const pills =
+    FAMILY_FEATURED_IDS.has(ch.id) && !ch.pills.includes('家庭親子')
+      ? [...ch.pills, '家庭親子']
+      : ch.pills;
 
-    return {
-      ...ch,
-      pills,
-      scenarios: {
-        career: {
-          ...ch.scenarios.career,
-          label: '職場與領導',
-          leadershipTip: extra.leadershipTip,
-        },
-        love: {
-          ...ch.scenarios.love,
-          label: '感情經營',
-        },
-        friendship: {
-          ...ch.scenarios.friendship,
-          label: '交友與修心',
-          innerCalmTip: extra.innerCalmTip,
-        },
-        family: extra.family,
+  return {
+    ...ch,
+    pills,
+    scenarios: {
+      career: {
+        ...ch.scenarios.career,
+        label: '職場與領導',
+        leadershipTip: extra.leadershipTip,
       },
-    };
-  }),
+      love: {
+        ...ch.scenarios.love,
+        label: '感情經營',
+      },
+      friendship: {
+        ...ch.scenarios.friendship,
+        label: '交友與修心',
+        innerCalmTip: extra.innerCalmTip,
+      },
+      family: extra.family,
+    },
+  };
+});
+
+const SUNZI_ORDER = ['shiji', 'zuozhan', 'mougong', 'xushi', 'junzheng', 'jiubian', 'yongjian'];
+const SUNZI_ALL = [...ENRICHED_LEGACY.filter((c) => c.bookId === 'sunzi'), ...STATION7_SUNZI].sort(
+  (a, b) => SUNZI_ORDER.indexOf(a.id) - SUNZI_ORDER.indexOf(b.id)
+);
+
+export const CHAPTERS = [
+  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'guiguzi'),
+  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'liutao'),
+  ...SUNZI_ALL,
+  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'zhanguoce'),
+  ...STATION7_ZHANGUOCE,
   ...CULTIVATION_CHAPTERS,
 ];
 

@@ -8,7 +8,7 @@ import { LibraryView } from './components/LibraryView';
 import { HeritageGallery } from './components/HeritageGallery';
 import { ArticleView } from './components/ArticleView';
 import { StrategyQuiz } from './components/StrategyQuiz';
-import { GlossaryView } from './components/GlossaryView';
+import { GlossaryView, GLOSSARY_COUNT } from './components/GlossaryView';
 import { PrescriptionView } from './components/PrescriptionView';
 import { AudioToast } from './components/AudioToast';
 
@@ -345,7 +345,7 @@ export default function App() {
             onNextSlip={() => setSlipIndex((idx) => (idx + 1) % DAILY_SLIPS.length)}
             readCount={readCount}
             totalChapters={CHAPTERS.length}
-            glossaryCount={85}
+            glossaryCount={GLOSSARY_COUNT}
           />
         ) : page === 'library' ? (
           <LibraryView
@@ -410,7 +410,7 @@ export default function App() {
             華夏策略學 · 宋韻青綠典藏版
           </div>
           <div className="footer-credits">
-            畫作與古蹟影像來源：唐閻立本《步輦圖》、五代董源《瀟湘圖》、北宋王希孟《千里江山圖》、趙佶《聽琴圖》與南宋馬遠《水圖》（北京故宮博物院藏，公共領域）、五代巨然《秋山問道圖》、北宋郭熙《早春圖》、范寬《溪山行旅圖》、趙佶《文會圖》、南宋馬遠《山徑春行圖》、馬麟《靜聽松風圖》與《秉燭夜遊圖》、夏圭《溪山清遠圖》、李唐《萬壑松風圖》、元代倪瓚《容膝齋圖》與明代沈周《廬山高圖》（台北故宮博物院藏，公共領域）、南宋馬遠《高士觀梅圖》與元代吳鎮《漁父圖》（公共領域）、南宋陳容《九龍圖》（波士頓美術館藏，公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
+            畫作與古蹟影像來源：唐閻立本《步輦圖》、五代董源《瀟湘圖》、北宋王希孟《千里江山圖》、趙佶《聽琴圖》、南宋馬遠《水圖》與《踏歌圖》（北京故宮博物院藏，公共領域）、五代巨然《秋山問道圖》、北宋郭熙《早春圖》、范寬《溪山行旅圖》、趙佶《文會圖》、南宋馬遠《山徑春行圖》、馬麟《靜聽松風圖》與《秉燭夜遊圖》、夏圭《溪山清遠圖》、李唐《萬壑松風圖》、劉松年《羅漢圖》、元代趙孟頫《鵲華秋色圖》、倪瓚《容膝齋圖》、明代沈周《廬山高圖》與仇英《漢宮春曉圖》（台北故宮博物院藏，公共領域）、元代柯九思《臨文同墨竹圖》（紐約大都會藝術博物館藏，CC0）、北宋許道寧《雪溪漁艇圖》、南宋馬遠《高士觀梅圖》與元代吳鎮《漁父圖》（公共領域）、南宋陳容《九龍圖》（波士頓美術館藏，公共領域）、元代黃公望《富春山居圖》（公共領域）、《清明上河圖》（CC0）、戰國清華竹簡與《孫子兵法》竹簡（公共領域／CC0）、蘇州拙政園（CC BY-SA 4.0）、長沙岳麓書院（CC BY 2.0）、北京故宮角樓（CC BY-SA 3.0），以及本站訂製水墨策論插畫。
           </div>
         </div>
       </footer>
