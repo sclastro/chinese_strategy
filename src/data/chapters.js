@@ -4,6 +4,7 @@ import { ADVANCED_CHAPTERS } from './advancedChapters';
 import { CULTIVATION_CHAPTERS } from './cultivationChapters';
 import { STATION7_SUNZI, STATION7_ZHANGUOCE } from './station7Chapters';
 import { YIJING_CHAPTERS } from './yijingChapters';
+import { STATION9_GUIGUZI, STATION9_LIUTAO } from './station9Chapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
 import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
@@ -239,6 +240,30 @@ export const DAILY_SLIPS = [
     book: '《易經・家人卦》',
     quote: '風自火出，家人；君子以言有物，而行有恆。',
     note: '治家與帶隊無他訣：說話務實算數，做事原則一貫，家道正則萬事安。',
+  },
+  {
+    id: 'wuhe',
+    book: '《鬼谷子・忤合》',
+    quote: '凡趨合倍反，計有適合。故必先自知，而後知人也。',
+    note: '轉工或結伴前先徹底看懂自己的底盤，離開消耗場，走進真正合拍的舞台。',
+  },
+  {
+    id: 'quanpian',
+    book: '《鬼谷子・權篇》',
+    quote: '與智者言依於博，與辨者言依於要，與貴者言依於勢。',
+    note: '開口前先量清對象的頻道與關注點，一句直擊要害勝過長篇大論。',
+  },
+  {
+    id: 'yingxu',
+    book: '《六韜・盈虛》',
+    quote: '天下熙熙，一盈一虛，一治一亂。明君在盛世而自約。',
+    note: '順風豐盈時切忌膨脹揮霍，守住簡樸自律與安全儲備，方能穿越週期。',
+  },
+  {
+    id: 'lijun',
+    book: '《六韜・勵軍》',
+    quote: '將冬不服裘，夏不操扇，雨不張蓋；將不身服禮，無以知士卒之寒暑。',
+    note: '無論帶隊還是持家，唯有親身同甘共苦、體恤對方冷暖，才能贏得真正凝聚力。',
   },
 ];
 
@@ -1120,14 +1145,47 @@ const ENRICHED_LEGACY = RAW_LEGACY_CHAPTERS.map((ch) => {
   };
 });
 
+const GUIGUZI_ORDER = [
+  'baihe',
+  'fanying',
+  'neijian',
+  'dixi',
+  'feiqian',
+  'wuhe',
+  'chuaimo',
+  'quanpian',
+  'juepian',
+];
+const LIUTAO_ORDER = [
+  'wenshi',
+  'liushou',
+  'yingxu',
+  'shangxian',
+  'faqi',
+  'wenfa',
+  'lunjiang',
+  'lijun',
+  'linzhan',
+];
 const SUNZI_ORDER = ['shiji', 'zuozhan', 'mougong', 'xushi', 'junzheng', 'jiubian', 'yongjian'];
+
+const GUIGUZI_ALL = [
+  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'guiguzi'),
+  ...STATION9_GUIGUZI,
+].sort((a, b) => GUIGUZI_ORDER.indexOf(a.id) - GUIGUZI_ORDER.indexOf(b.id));
+
+const LIUTAO_ALL = [
+  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'liutao'),
+  ...STATION9_LIUTAO,
+].sort((a, b) => LIUTAO_ORDER.indexOf(a.id) - LIUTAO_ORDER.indexOf(b.id));
+
 const SUNZI_ALL = [...ENRICHED_LEGACY.filter((c) => c.bookId === 'sunzi'), ...STATION7_SUNZI].sort(
   (a, b) => SUNZI_ORDER.indexOf(a.id) - SUNZI_ORDER.indexOf(b.id)
 );
 
 export const CHAPTERS = [
-  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'guiguzi'),
-  ...ENRICHED_LEGACY.filter((c) => c.bookId === 'liutao'),
+  ...GUIGUZI_ALL,
+  ...LIUTAO_ALL,
   ...SUNZI_ALL,
   ...ENRICHED_LEGACY.filter((c) => c.bookId === 'zhanguoce'),
   ...STATION7_ZHANGUOCE,

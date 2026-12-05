@@ -7,9 +7,9 @@ const BOOK_SHELF_ITEMS = [
     route: '#/book/guiguzi',
     title: '《鬼谷子》',
     subtitle: '縱橫溝通・讀心・決斷',
-    countLabel: '7 篇長文精讀',
+    countLabel: '9 篇長文精讀',
     seal: '縱橫',
-    desc: '一開一合洞見人心進退，涵蓋捭闔、反應、內楗、抵巇、飛箝、揣摩與決篇。',
+    desc: '一開一合洞見人心，涵蓋捭闔、反應、內楗、抵巇、飛箝、忤合、揣摩、權篇與決篇。',
     image: 'images/mayuan-spring.jpg',
   },
   {
@@ -17,9 +17,9 @@ const BOOK_SHELF_ITEMS = [
     route: '#/book/liutao',
     title: '《六韜》',
     subtitle: '格局・識人・領導自保',
-    countLabel: '7 篇長文精讀',
+    countLabel: '9 篇長文精讀',
     seal: '太公',
-    desc: '姜子牙治世與識人厚德，含文師、六守、上賢、發啟、文伐、論將與豹韜林戰。',
+    desc: '姜子牙治世厚德，含文師、六守、盈虛、上賢、發啟、文伐、論將、勵軍與豹韜林戰。',
     image: 'images/fankuan-mountains.jpg',
   },
   {
