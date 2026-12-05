@@ -1,28 +1,39 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { CHAPTERS } from '../data/chapters';
 import { THIRTY_SIX_CARDS } from '../data/thirtySix';
+import { AUDIO_BRIEFINGS } from '../data/audioBriefings';
+import { assetUrl } from '../utils/assetUrl';
+import {
+  onStopCantoneseAudio,
+  stopCantoneseAudio,
+} from '../utils/cantoneseAudio';
 import { SpeakerIcon } from './SpeakerButton';
+
+const BOOK_ORDER = [
+  { id: 'guiguzi', label: '鬼谷子', fullTitle: '《鬼谷子》' },
+  { id: 'liutao', label: '六韜', fullTitle: '《六韜》' },
+  { id: 'sunzi', label: '孫子兵法', fullTitle: '《孫子兵法》' },
+  { id: 'zhanguoce', label: '戰國策・韓非子', fullTitle: '《戰國策・韓非子》' },
+  { id: 'xiuxin', label: '道德經・曾國藩', fullTitle: '《道德經・曾國藩家書》' },
+  { id: 'yijing', label: '易經・易傳', fullTitle: '《易經・易傳》' },
+  { id: 'shijian', label: '史記・資治通鑑', fullTitle: '《史記・資治通鑑》' },
+  { id: 'thirtysix', label: '三十六計', fullTitle: '《三十六計》' },
+];
+
+const BOOK_LABEL_MAP = Object.fromEntries(BOOK_ORDER.map((b) => [b.id, b.fullTitle]));
+
+function isTrickyPronunciation(word, homophone, meaning) {
+  if (homophone && word && homophone.replace(/[，、。！？\s]/g, '') !== word.replace(/[，、。！？\s]/g, '')) {
+    return true;
+  }
+  return /切勿|不讀|正音|同「|勿誤讀/.test(meaning || '');
+}
 
 function buildGlossaryEntries() {
   const seen = new Set();
   const list = [];
 
-  // Book-name classic pronunciations first
   list.push(
-    {
-      key: 'book-liutao',
-      word: '六韜',
-      audioId: 'liutao',
-      jyutping: 'luk6 tou1',
-      homophone: '六滔',
-      tts: '六滔',
-      meaning:
-        '「韜」原指藏劍之袋，引申為用兵謀略與治世大法；分文、武、龍、虎、豹、犬六卷，故名《六韜》。',
-      bookId: 'liutao',
-      bookLabel: '六韜',
-      chapterId: 'wenshi',
-      chapterTitle: '文師第一',
-    },
     {
       key: 'book-guiguzi',
       word: '鬼谷子',
@@ -35,7 +46,23 @@ function buildGlossaryEntries() {
       bookId: 'guiguzi',
       bookLabel: '鬼谷子',
       chapterId: 'baihe',
-      chapterTitle: '捭闔第一',
+      chapterTitle: '典籍書名',
+      isTricky: false,
+    },
+    {
+      key: 'book-liutao',
+      word: '六韜',
+      audioId: 'liutao',
+      jyutping: 'luk6 tou1',
+      homophone: '六滔',
+      tts: '六滔',
+      meaning:
+        '「韜」原指藏劍之袋，引申為用兵謀略與治世大法；分文、武、龍、虎、豹、犬六卷，故名《六韜》。',
+      bookId: 'liutao',
+      bookLabel: '六韜',
+      chapterId: 'wenshi',
+      chapterTitle: '典籍書名',
+      isTricky: true,
     }
   );
   seen.add('liutao');
@@ -45,6 +72,7 @@ function buildGlossaryEntries() {
     const ta = ch.titleAudio;
     if (ta && !seen.has(ta.audioId)) {
       seen.add(ta.audioId);
+      const meaning = `${ch.title}篇核心概念：${ch.tagline}。`;
       list.push({
         key: `title-${ch.id}`,
         word: ta.word,
@@ -52,11 +80,12 @@ function buildGlossaryEntries() {
         jyutping: ta.jyutping,
         homophone: ta.homophone,
         tts: ta.tts,
-        meaning: `${ch.title}篇核心概念：${ch.tagline}。`,
+        meaning,
         bookId: ch.bookId,
         bookLabel: ch.book.split(' · ')[0],
         chapterId: ch.id,
         chapterTitle: ch.title,
+        isTricky: isTrickyPronunciation(ta.word, ta.homophone, meaning),
       });
     }
 
@@ -75,6 +104,7 @@ function buildGlossaryEntries() {
         bookLabel: ch.book.split(' · ')[0],
         chapterId: ch.id,
         chapterTitle: ch.title,
+        isTricky: isTrickyPronunciation(g.word, g.homophone, g.meaning),
       });
     });
   });
@@ -82,6 +112,7 @@ function buildGlossaryEntries() {
   THIRTY_SIX_CARDS.forEach((s) => {
     if (seen.has(s.audioId)) return;
     seen.add(s.audioId);
+    const meaning = `${s.number}（${s.category}）：${s.essence}`;
     list.push({
       key: `strat-${s.id}`,
       word: s.name,
@@ -89,11 +120,12 @@ function buildGlossaryEntries() {
       jyutping: s.jyutping,
       homophone: s.homophone,
       tts: s.name,
-      meaning: `${s.number}（${s.category}）：${s.essence}`,
+      meaning,
       bookId: 'thirtysix',
       bookLabel: '三十六計',
       chapterId: s.linkedChapterId,
-      chapterTitle: s.linkedLabel.replace(/^深入精讀：/, ''),
+      chapterTitle: s.category,
+      isTricky: isTrickyPronunciation(s.name, s.homophone, meaning),
     });
   });
 
@@ -102,22 +134,142 @@ function buildGlossaryEntries() {
 
 export const GLOSSARY_COUNT = buildGlossaryEntries().length;
 
+function formatSec(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const t = Math.floor(sec);
+  const m = Math.floor(t / 60);
+  const s = t % 60;
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
 export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
+  const [hubTab, setHubTab] = useState('lexicon'); // 'lexicon' | 'audio'
   const [bookFilter, setBookFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [onlyTricky, setOnlyTricky] = useState(false);
+  const [viewMode, setViewMode] = useState('compact'); // 'compact' | 'cards'
+  const [expandedKeys, setExpandedKeys] = useState({});
+  const [collapsedBooks, setCollapsedBooks] = useState({});
+
+  // Audio directory inline player state
+  const audioRef = useRef(null);
+  const [activeAudioId, setActiveAudioId] = useState(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [openScriptId, setOpenScriptId] = useState(null);
 
   const allEntries = useMemo(() => buildGlossaryEntries(), []);
 
-  const filtered = useMemo(() => {
+  const stopDirectoryAudio = useCallback(() => {
+    const a = audioRef.current;
+    if (a && !a.paused) a.pause();
+    setIsAudioPlaying(false);
+  }, []);
+
+  useEffect(() => {
+    const unsub = onStopCantoneseAudio(stopDirectoryAudio);
+    return () => {
+      unsub();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+    };
+  }, [stopDirectoryAudio]);
+
+  // Exact per-book counts for lexicon (144) & audio guides (46)
+  const lexiconCounts = useMemo(() => {
+    const counts = { all: allEntries.length, tricky: 0 };
+    allEntries.forEach((e) => {
+      counts[e.bookId] = (counts[e.bookId] || 0) + 1;
+      if (e.isTricky) counts.tricky += 1;
+    });
+    return counts;
+  }, [allEntries]);
+
+  const audioBookCounts = useMemo(() => {
+    const counts = { all: CHAPTERS.length };
+    CHAPTERS.forEach((c) => {
+      counts[c.bookId] = (counts[c.bookId] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  const filteredLexicon = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allEntries.filter((e) => {
       if (bookFilter !== 'all' && e.bookId !== bookFilter) return false;
+      if (onlyTricky && !e.isTricky) return false;
       if (!q) return true;
-      return `${e.word} ${e.jyutping} ${e.homophone} ${e.meaning} ${e.chapterTitle}`
+      return `${e.word} ${e.jyutping} ${e.homophone} ${e.meaning} ${e.chapterTitle} ${e.bookLabel}`
         .toLowerCase()
         .includes(q);
     });
-  }, [allEntries, bookFilter, query]);
+  }, [allEntries, bookFilter, onlyTricky, query]);
+
+  // Group lexicon cleanly: Book -> Chapter -> Entries
+  const groupedLexicon = useMemo(() => {
+    const byBook = new Map();
+    BOOK_ORDER.forEach((b) => byBook.set(b.id, new Map()));
+
+    filteredLexicon.forEach((item) => {
+      if (!byBook.has(item.bookId)) byBook.set(item.bookId, new Map());
+      const chapMap = byBook.get(item.bookId);
+      const chapKey = `${item.chapterId}::${item.chapterTitle}`;
+      if (!chapMap.has(chapKey)) {
+        chapMap.set(chapKey, {
+          chapterId: item.chapterId,
+          chapterTitle: item.chapterTitle,
+          items: [],
+        });
+      }
+      chapMap.get(chapKey).items.push(item);
+    });
+
+    const result = [];
+    BOOK_ORDER.forEach((b) => {
+      const chapMap = byBook.get(b.id);
+      if (!chapMap || chapMap.size === 0) return;
+      const chapters = Array.from(chapMap.values());
+      const total = chapters.reduce((acc, c) => acc + c.items.length, 0);
+      result.push({
+        bookId: b.id,
+        label: b.label,
+        fullTitle: b.fullTitle,
+        total,
+        chapters,
+      });
+    });
+    return result;
+  }, [filteredLexicon]);
+
+  // Audio directory filtered & grouped by book
+  const groupedAudioChapters = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = CHAPTERS.filter((ch) => {
+      if (bookFilter !== 'all' && bookFilter !== 'thirtysix' && ch.bookId !== bookFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const script = AUDIO_BRIEFINGS[ch.id]?.script || '';
+      return `${ch.title} ${ch.book} ${ch.tagline} ${script}`.toLowerCase().includes(q);
+    });
+
+    const groups = [];
+    BOOK_ORDER.filter((b) => b.id !== 'thirtysix').forEach((b) => {
+      const items = list.filter((ch) => ch.bookId === b.id);
+      if (items.length > 0) {
+        groups.push({ bookId: b.id, fullTitle: b.fullTitle, items });
+      }
+    });
+    return groups;
+  }, [bookFilter, query]);
+
+  const totalFilteredAudio = useMemo(
+    () => groupedAudioChapters.reduce((acc, g) => acc + g.items.length, 0),
+    [groupedAudioChapters]
+  );
 
   const handleLink = (e, route) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -127,6 +279,93 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     onNavigate(route);
   };
 
+  const toggleExpandItem = (key) => {
+    setExpandedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleBookCollapse = (bId) => {
+    setCollapsedBooks((prev) => ({ ...prev, [bId]: !prev[bId] }));
+  };
+
+  const handleCollapseAllToggle = () => {
+    const allCollapsed =
+      groupedLexicon.length > 0 && groupedLexicon.every((g) => collapsedBooks[g.bookId]);
+    if (allCollapsed) {
+      setCollapsedBooks({});
+    } else {
+      const next = {};
+      groupedLexicon.forEach((g) => {
+        next[g.bookId] = true;
+      });
+      setCollapsedBooks(next);
+    }
+  };
+
+  const handleToggleDirectoryAudio = (chapterId) => {
+    const briefing = AUDIO_BRIEFINGS[chapterId];
+    if (!briefing) return;
+    let audio = audioRef.current;
+    if (!audio) {
+      audio = new Audio();
+      audioRef.current = audio;
+      audio.addEventListener('timeupdate', () => setAudioTime(audio.currentTime || 0));
+      audio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audio.duration)) setAudioDuration(audio.duration);
+      });
+      audio.addEventListener('ended', () => {
+        setIsAudioPlaying(false);
+        setAudioTime(0);
+      });
+    }
+
+    if (activeAudioId === chapterId) {
+      if (isAudioPlaying) {
+        audio.pause();
+        setIsAudioPlaying(false);
+      } else {
+        stopCantoneseAudio(true);
+        audio.play().then(() => setIsAudioPlaying(true)).catch(() => setIsAudioPlaying(false));
+      }
+      return;
+    }
+
+    stopCantoneseAudio(true);
+    setActiveAudioId(chapterId);
+    setAudioTime(0);
+    setAudioDuration(0);
+    audio.src = assetUrl(`audio/${briefing.audioId}.mp3`);
+    audio.play().then(() => setIsAudioPlaying(true)).catch(() => setIsAudioPlaying(false));
+  };
+
+  const handleSwitchHubTab = (nextTab) => {
+    setHubTab(nextTab);
+    if (nextTab === 'audio' && bookFilter === 'thirtysix') {
+      setBookFilter('all');
+    }
+  };
+
+  const allBooksCollapsed =
+    groupedLexicon.length > 0 && groupedLexicon.every((g) => collapsedBooks[g.bookId]);
+
+  const activeBookTabs =
+    hubTab === 'lexicon'
+      ? [
+          { id: 'all', label: '全部', count: lexiconCounts.all },
+          ...BOOK_ORDER.map((b) => ({
+            id: b.id,
+            label: b.label,
+            count: lexiconCounts[b.id] || 0,
+          })),
+        ]
+      : [
+          { id: 'all', label: '全部', count: audioBookCounts.all },
+          ...BOOK_ORDER.filter((b) => b.id !== 'thirtysix').map((b) => ({
+            id: b.id,
+            label: b.label,
+            count: audioBookCounts[b.id] || 0,
+          })),
+        ];
+
   return (
     <section className="subpage-wrap fade-up" aria-labelledby="glossary-heading">
       <div className="article-topbar">
@@ -134,23 +373,58 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
           ← 返回首頁總覽
         </a>
         <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-          共收錄 {allEntries.length} 組古籍難字・香港粵語正音
+          {allEntries.length} 組粵音正音 · {CHAPTERS.length} 篇 40 秒典雅聽書
         </span>
+      </div>
+
+      {/* Dual-mode Audio Hub Switcher */}
+      <div className="toolkit-switch-bar" role="tablist" aria-label="粵音書閣功能切換">
+        <button
+          type="button"
+          role="tab"
+          id="tab-glossary-lexicon"
+          aria-selected={hubTab === 'lexicon'}
+          className={`toolkit-switch-btn ${hubTab === 'lexicon' ? 'active' : ''}`}
+          onClick={() => handleSwitchHubTab('lexicon')}
+        >
+          <span className="seal-solid toolkit-mini-seal">正音</span>
+          <span>古籍難字粵音詞典（{allEntries.length} 組）</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-glossary-audio"
+          aria-selected={hubTab === 'audio'}
+          className={`toolkit-switch-btn ${hubTab === 'audio' ? 'active' : ''}`}
+          onClick={() => handleSwitchHubTab('audio')}
+        >
+          <span className="seal-outline toolkit-mini-seal">聽書</span>
+          <span>40 秒粵語典雅聽書目錄（{CHAPTERS.length} 篇）</span>
+        </button>
       </div>
 
       <div className="ornate-frame ornate-corners glossary-hero">
         <div className="eyebrow" style={{ marginBottom: '10px' }}>
           <span className="eyebrow-line" />
-          <span>CANTONESE CLASSICAL LEXICON · 全站古文粵音總表</span>
+          <span>
+            {hubTab === 'lexicon'
+              ? 'CANTONESE CLASSICAL LEXICON · 按書按篇檢索正音'
+              : 'LITERARY CANTONESE AUDIO ARCHIVE · 全站典雅聽書總錄'}
+          </span>
         </div>
         <h1 id="glossary-heading" className="article-title" style={{ marginBottom: '10px' }}>
-          古籍難字・香港粵語發音詞典
+          {hubTab === 'lexicon'
+            ? '古籍難字・香港粵語發音詞典'
+            : '40 秒香港粵語典雅聽書目錄'}
         </h1>
-        <p style={{ margin: '0 0 20px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '680px' }}>
-          彙集八部古典典籍與《三十六計》全站生僻字及常見易讀錯正音（如「捭闔」、「乾卦」、「否泰」、「裒多益寡」、「圯上納履」、「將相和」、「范蠡」、「用間」），點選揚聲器即可收聽標準香港廣東話讀音。
+        <p style={{ margin: '0 0 18px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '720px' }}>
+          {hubTab === 'lexicon'
+            ? '依八部古典典籍與篇章系統歸類，每部書均標明詞條實數；預設「精簡速覽列」助你一眼掃視粵拼與近音，點選任一行即可展開詳細釋義，亦可一鍵篩選「必考易錯正音」。'
+            : '全站 46 篇策論皆以優雅正體書面語配標準香港粵語錄製，每篇約 40 秒。無須逐篇翻頁，可在此按八部典籍隨時點聽，並同步展開典雅導讀文字稿。'}
         </p>
 
-        <div className="glossary-controls">
+        {/* Search + Quick Controls */}
+        <div className="glossary-toolbar">
           <div className="search-row" style={{ marginBottom: 0, flex: '1 1 260px' }}>
             <input
               type="text"
@@ -158,8 +432,12 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
               className="search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋古字、粵拼或近音：如「圯上」「范蠡」「將相和」「否泰」「pei2」…"
-              aria-label="搜尋古籍難字粵語發音"
+              placeholder={
+                hubTab === 'lexicon'
+                  ? '搜尋古字、粵拼或近音：如「圯上」「范蠡」「否泰」「裒多」「pei2」…'
+                  : '搜尋聽書篇名、典籍或核心關鍵詞：如「乾卦」「將相和」「上善若水」…'
+              }
+              aria-label={hubTab === 'lexicon' ? '搜尋古籍難字粵語發音' : '搜尋 40 秒典雅聽書'}
             />
             {query && (
               <button
@@ -173,90 +451,387 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
             )}
           </div>
 
-          <div className="pill-wrap">
-            {[
-              { id: 'all', label: `全部（${allEntries.length}）` },
-              { id: 'guiguzi', label: '鬼谷子' },
-              { id: 'liutao', label: '六韜' },
-              { id: 'sunzi', label: '孫子兵法' },
-              { id: 'zhanguoce', label: '戰國策・韓非子' },
-              { id: 'xiuxin', label: '道德經・曾國藩' },
-              { id: 'yijing', label: '易經・易傳' },
-              { id: 'shijian', label: '史記・資治通鑑' },
-              { id: 'thirtysix', label: '三十六計' },
-            ].map((b) => (
+          {hubTab === 'lexicon' && (
+            <div className="glossary-mode-controls">
               <button
-                key={b.id}
                 type="button"
-                className={`pill-btn ${bookFilter === b.id ? 'active' : ''}`}
-                onClick={() => setBookFilter(b.id)}
+                id="btn-filter-tricky"
+                className={`glossary-toggle-btn ${onlyTricky ? 'active-vermilion' : ''}`}
+                onClick={() => setOnlyTricky((v) => !v)}
+                aria-pressed={onlyTricky}
               >
-                {b.label}
+                ★ 必考易錯正音（{lexiconCounts.tricky}）
               </button>
-            ))}
-          </div>
+
+              <div className="view-mode-switch" role="group" aria-label="切換顯示模式">
+                <button
+                  type="button"
+                  id="btn-view-compact"
+                  className={`view-mode-btn ${viewMode === 'compact' ? 'active' : ''}`}
+                  onClick={() => setViewMode('compact')}
+                >
+                  精簡速覽
+                </button>
+                <button
+                  type="button"
+                  id="btn-view-cards"
+                  className={`view-mode-btn ${viewMode === 'cards' ? 'active' : ''}`}
+                  onClick={() => setViewMode('cards')}
+                >
+                  詳細卡片
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Eight Classics Book Distribution Strip (with exact counts per book!) */}
+        <div className="glossary-book-strip" role="group" aria-label="依典籍篩選（附每部數量）">
+          {activeBookTabs.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              id={`btn-gloss-book-${b.id}`}
+              className={`glossary-book-chip ${bookFilter === b.id ? 'active' : ''}`}
+              onClick={() => setBookFilter(b.id)}
+            >
+              <span>{b.label}</span>
+              <span className="glossary-chip-count">{b.count}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <div
-          className="ornate-card"
-          style={{ padding: '40px', textAlign: 'center', color: 'var(--ink-muted)', marginTop: '20px' }}
-        >
-          找不到符合「{query}」的古籍難字。
-        </div>
-      ) : (
-        <div className="glossary-grid">
-          {filtered.map((item) => {
-            const tokenId = `dict-${item.key}`;
-            const isSpeaking = speakingId === tokenId;
-            return (
-              <article key={item.key} className="ornate-card glossary-item">
-                <div>
-                  <div className="glossary-item-top">
-                    <h2 className="glossary-word">{item.word}</h2>
+      {/* ================= TAB 1: LEXICON VIEW ================= */}
+      {hubTab === 'lexicon' ? (
+        <>
+          <div className="glossary-status-bar">
+            <span className="glossary-status-text">
+              目前顯示 <strong>{filteredLexicon.length}</strong> 組詞條
+              {bookFilter !== 'all' && ` · ${BOOK_LABEL_MAP[bookFilter] || ''}`}
+              {onlyTricky && ' · 僅顯示必考易錯正音'}
+            </span>
+            {groupedLexicon.length > 1 && (
+              <button
+                type="button"
+                id="btn-toggle-all-books"
+                className="glossary-collapse-all-btn"
+                onClick={handleCollapseAllToggle}
+              >
+                {allBooksCollapsed ? '展開全部典籍 ▾' : '收合全部典籍 ▴'}
+              </button>
+            )}
+          </div>
+
+          {groupedLexicon.length === 0 ? (
+            <div
+              className="ornate-card"
+              style={{ padding: '40px', textAlign: 'center', color: 'var(--ink-muted)', marginTop: '16px' }}
+            >
+              找不到符合條件的古籍難字，請調整搜尋字詞或取消篩選。
+            </div>
+          ) : (
+            <div className="glossary-book-sections">
+              {groupedLexicon.map((bookGroup) => {
+                const isCollapsed = !!collapsedBooks[bookGroup.bookId];
+                return (
+                  <section
+                    key={bookGroup.bookId}
+                    className="glossary-book-section"
+                    aria-label={bookGroup.fullTitle}
+                  >
                     <button
                       type="button"
-                      id={`btn-dict-${item.audioId}`}
-                      className={`speak-pill ${isSpeaking ? 'speaking' : ''}`}
-                      onClick={() =>
-                        onSpeak({
-                          tokenId,
-                          audioId: item.audioId,
-                          word: item.word,
-                          jyutping: item.jyutping,
-                          homophone: item.homophone,
-                          ttsFallbackText: item.tts,
-                        })
-                      }
+                      className="glossary-book-header"
+                      onClick={() => toggleBookCollapse(bookGroup.bookId)}
+                      aria-expanded={!isCollapsed}
                     >
-                      <SpeakerIcon size={13} />
-                      <span>聽粵音</span>
+                      <div className="glossary-book-header-left">
+                        <span className="glossary-book-title">{bookGroup.fullTitle}</span>
+                        <span className="glossary-book-badge">
+                          共 {bookGroup.total} 組 · {bookGroup.chapters.length} 節
+                        </span>
+                      </div>
+                      <span className="glossary-book-chevron">
+                        {isCollapsed ? '展開 ▾' : '收合 ▴'}
+                      </span>
                     </button>
+
+                    {!isCollapsed && (
+                      <div className="glossary-chapter-groups">
+                        {bookGroup.chapters.map((chap) => (
+                          <div
+                            key={`${bookGroup.bookId}-${chap.chapterId}-${chap.chapterTitle}`}
+                            className="glossary-chapter-group"
+                          >
+                            <div className="glossary-chapter-head">
+                              <span className="glossary-chapter-name">
+                                {chap.chapterTitle === '典籍書名'
+                                  ? '典籍總名'
+                                  : bookGroup.bookId === 'thirtysix'
+                                    ? `《三十六計》· ${chap.chapterTitle}`
+                                    : `〈${chap.chapterTitle}〉`}
+                                <span className="glossary-chapter-count">（{chap.items.length}）</span>
+                              </span>
+                              <a
+                                href={
+                                  bookGroup.bookId === 'thirtysix'
+                                    ? '#/book/thirtysix'
+                                    : `#/chapter/${chap.chapterId}`
+                                }
+                                className="glossary-chapter-link"
+                                onClick={(e) =>
+                                  handleLink(
+                                    e,
+                                    bookGroup.bookId === 'thirtysix'
+                                      ? '#/book/thirtysix'
+                                      : `#/chapter/${chap.chapterId}`
+                                  )
+                                }
+                              >
+                                {bookGroup.bookId === 'thirtysix' ? '赴速查卡 →' : '細讀此篇 →'}
+                              </a>
+                            </div>
+
+                            {viewMode === 'compact' ? (
+                              <div className="glossary-compact-list">
+                                {chap.items.map((item) => {
+                                  const tokenId = `dict-${item.key}`;
+                                  const isSpeaking = speakingId === tokenId;
+                                  const isExpanded = !!expandedKeys[item.key];
+                                  return (
+                                    <div
+                                      key={item.key}
+                                      className={`glossary-compact-row ${isExpanded ? 'expanded' : ''}`}
+                                    >
+                                      <div className="glossary-compact-main">
+                                        <button
+                                          type="button"
+                                          className="glossary-compact-trigger"
+                                          onClick={() => toggleExpandItem(item.key)}
+                                          aria-expanded={isExpanded}
+                                        >
+                                          <span className="glossary-compact-word">
+                                            {item.word}
+                                            {item.isTricky && (
+                                              <span className="tricky-dot" title="易讀錯正音">
+                                                正音
+                                              </span>
+                                            )}
+                                          </span>
+                                          <span className="jyutping-badge">{item.jyutping}</span>
+                                          <span className="homophone-note">近音「{item.homophone}」</span>
+                                          <span className="glossary-expand-arrow">
+                                            {isExpanded ? '收起 ▴' : '釋義 ▾'}
+                                          </span>
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          id={`btn-dict-${item.audioId}`}
+                                          className={`speak-pill ${isSpeaking ? 'speaking' : ''}`}
+                                          onClick={() =>
+                                            onSpeak({
+                                              tokenId,
+                                              audioId: item.audioId,
+                                              word: item.word,
+                                              jyutping: item.jyutping,
+                                              homophone: item.homophone,
+                                              ttsFallbackText: item.tts,
+                                            })
+                                          }
+                                        >
+                                          <SpeakerIcon size={13} />
+                                          <span>聽粵音</span>
+                                        </button>
+                                      </div>
+
+                                      {isExpanded && (
+                                        <div className="glossary-compact-detail">
+                                          <p className="glossary-item-meaning">{item.meaning}</p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="glossary-grid">
+                                {chap.items.map((item) => {
+                                  const tokenId = `dict-${item.key}`;
+                                  const isSpeaking = speakingId === tokenId;
+                                  return (
+                                    <article key={item.key} className="ornate-card glossary-item">
+                                      <div>
+                                        <div className="glossary-item-top">
+                                          <h3 className="glossary-word">
+                                            {item.word}
+                                            {item.isTricky && (
+                                              <span className="tricky-dot" style={{ marginLeft: '6px' }}>
+                                                正音
+                                              </span>
+                                            )}
+                                          </h3>
+                                          <button
+                                            type="button"
+                                            id={`btn-dict-${item.audioId}`}
+                                            className={`speak-pill ${isSpeaking ? 'speaking' : ''}`}
+                                            onClick={() =>
+                                              onSpeak({
+                                                tokenId,
+                                                audioId: item.audioId,
+                                                word: item.word,
+                                                jyutping: item.jyutping,
+                                                homophone: item.homophone,
+                                                ttsFallbackText: item.tts,
+                                              })
+                                            }
+                                          >
+                                            <SpeakerIcon size={13} />
+                                            <span>聽粵音</span>
+                                          </button>
+                                        </div>
+
+                                        <div className="glossary-phonetic-row">
+                                          <span className="jyutping-badge">{item.jyutping}</span>
+                                          <span className="homophone-note">近音「{item.homophone}」</span>
+                                        </div>
+
+                                        <p className="glossary-item-meaning">{item.meaning}</p>
+                                      </div>
+                                    </article>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          )}
+        </>
+      ) : (
+        /* ================= TAB 2: 40s AUDIO BRIEFING DIRECTORY ================= */
+        <>
+          <div className="glossary-status-bar">
+            <span className="glossary-status-text">
+              共收錄 <strong>{totalFilteredAudio}</strong> 篇 40 秒香港粵語典雅導讀
+              {bookFilter !== 'all' && ` · ${BOOK_LABEL_MAP[bookFilter] || ''}`}
+            </span>
+          </div>
+
+          {groupedAudioChapters.length === 0 ? (
+            <div
+              className="ornate-card"
+              style={{ padding: '40px', textAlign: 'center', color: 'var(--ink-muted)', marginTop: '16px' }}
+            >
+              找不到符合「{query}」的典雅聽書篇章。
+            </div>
+          ) : (
+            <div className="glossary-book-sections">
+              {groupedAudioChapters.map((group) => (
+                <section key={group.bookId} className="glossary-book-section">
+                  <div className="glossary-book-header glossary-book-header-static">
+                    <div className="glossary-book-header-left">
+                      <span className="glossary-book-title">{group.fullTitle}</span>
+                      <span className="glossary-book-badge">共 {group.items.length} 篇</span>
+                    </div>
                   </div>
 
-                  <div className="glossary-phonetic-row">
-                    <span className="jyutping-badge">{item.jyutping}</span>
-                    <span className="homophone-note">近音「{item.homophone}」</span>
+                  <div className="audio-dir-list">
+                    {group.items.map((ch) => {
+                      const briefing = AUDIO_BRIEFINGS[ch.id];
+                      const isThis = activeAudioId === ch.id;
+                      const playingNow = isThis && isAudioPlaying;
+                      const scriptOpen = openScriptId === ch.id;
+                      const pct =
+                        isThis && audioDuration > 0
+                          ? Math.min(100, (audioTime / audioDuration) * 100)
+                          : 0;
+
+                      return (
+                        <div
+                          key={ch.id}
+                          className={`ornate-card audio-dir-item ${isThis ? 'active' : ''}`}
+                        >
+                          <div className="audio-dir-main">
+                            <button
+                              type="button"
+                              id={`btn-dir-play-${ch.id}`}
+                              className={`briefing-play-btn audio-dir-play ${playingNow ? 'playing' : ''}`}
+                              onClick={() => handleToggleDirectoryAudio(ch.id)}
+                              aria-label={playingNow ? `暫停 ${ch.title}` : `播放 ${ch.title} 40秒典雅導讀`}
+                            >
+                              {playingNow ? (
+                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                                  <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                                  <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                                </svg>
+                              ) : (
+                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                                  <path d="M8 5.14v14l11-7-11-7z" fill="currentColor" />
+                                </svg>
+                              )}
+                            </button>
+
+                            <div className="audio-dir-info">
+                              <div className="audio-dir-title-row">
+                                <h3 className="audio-dir-title">{ch.title}</h3>
+                                <span className="audio-dir-vol">{ch.volume}</span>
+                              </div>
+                              <p className="audio-dir-tagline">{ch.tagline}</p>
+                              {isThis && (
+                                <div className="audio-dir-progress">
+                                  <div className="audio-dir-bar">
+                                    <div
+                                      className="audio-dir-bar-fill"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                  <span className="audio-dir-timer">
+                                    {formatSec(audioTime)} / {audioDuration > 0 ? formatSec(audioDuration) : '0:40'}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="audio-dir-actions">
+                              <button
+                                type="button"
+                                className={`briefing-chip-btn ${scriptOpen ? 'active' : ''}`}
+                                onClick={() => setOpenScriptId(scriptOpen ? null : ch.id)}
+                              >
+                                {scriptOpen ? '收起文稿' : '導讀稿'}
+                              </button>
+                              <a
+                                href={`#/chapter/${ch.id}`}
+                                className="read-cta"
+                                onClick={(e) => handleLink(e, `#/chapter/${ch.id}`)}
+                              >
+                                細讀 →
+                              </a>
+                            </div>
+                          </div>
+
+                          {scriptOpen && briefing && (
+                            <div className="briefing-transcript">
+                              <div className="briefing-transcript-label">香港粵語典雅導讀稿</div>
+                              <p className="briefing-transcript-text">{briefing.script}</p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-
-                  <p className="glossary-item-meaning">{item.meaning}</p>
-                </div>
-
-                <div className="glossary-item-foot">
-                  <span className="mini-tag">{item.bookLabel}</span>
-                  <a
-                    href={`#/chapter/${item.chapterId}`}
-                    className="read-cta"
-                    onClick={(e) => handleLink(e, `#/chapter/${item.chapterId}`)}
-                  >
-                    見〈{item.chapterTitle}〉→
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

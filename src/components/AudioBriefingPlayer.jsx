@@ -101,7 +101,7 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
   return (
     <section
       className="ornate-card ornate-corners briefing-card"
-      aria-label={`${chapterTitle} 30秒香港粵語精華聽書`}
+      aria-label={`${chapterTitle} 40秒香港粵語典雅導讀`}
     >
       <audio
         ref={audioRef}
@@ -129,9 +129,9 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
         <div className="briefing-heading-group">
           <span className="seal-solid briefing-seal">聽書</span>
           <div>
-            <div className="briefing-title">30 秒香港粵語精華導讀</div>
+            <div className="briefing-title">40 秒香港粵語典雅導讀</div>
             <div className="briefing-sub">
-              地道廣東話口語重點拆解 · 通勤／臨瞓一撳即聽
+              優雅書面語・香港粵語朗讀 · 通勤／靜心一按即聽
             </div>
           </div>
         </div>
@@ -164,7 +164,7 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
           id="btn-briefing-play"
           className={`briefing-play-btn ${isPlaying ? 'playing' : ''}`}
           onClick={handleTogglePlay}
-          aria-label={isPlaying ? '暫停 30 秒粵語聽書' : '播放 30 秒粵語聽書'}
+          aria-label={isPlaying ? '暫停 40 秒粵語導讀' : '播放 40 秒粵語導讀'}
         >
           {isPlaying ? (
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -182,30 +182,30 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
           <input
             type="range"
             min={0}
-            max={duration > 0 ? duration : 32}
+            max={duration > 0 ? duration : 40}
             step={0.1}
             value={currentTime}
             onChange={handleSeek}
             className="briefing-range"
             style={{ '--progress': `${progressPct}%` }}
-            aria-label="粵語精華聽書播放進度"
+            aria-label="粵語典雅導讀播放進度"
           />
           <div className="briefing-time-row">
             <span>{formatTime(currentTime)}</span>
-            <span>{duration > 0 ? formatTime(duration) : '約 0:32'}</span>
+            <span>{duration > 0 ? formatTime(duration) : '約 0:40'}</span>
           </div>
         </div>
       </div>
 
       {hasError && (
         <p className="briefing-error">
-          音檔暫時無法載入，歡迎展開下方文字稿先閱覽粵語精華重點。
+          音檔暫時無法載入，歡迎展開下方文字稿先閱覽粵語典雅導讀。
         </p>
       )}
 
       {showTranscript && (
         <div className="briefing-transcript" id="briefing-transcript-panel">
-          <div className="briefing-transcript-label">香港廣東話口語導讀稿</div>
+          <div className="briefing-transcript-label">香港粵語典雅導讀稿</div>
           <p className="briefing-transcript-text">{briefing.script}</p>
         </div>
       )}

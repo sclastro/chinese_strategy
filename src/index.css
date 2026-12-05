@@ -3492,3 +3492,460 @@ button {
     font-size: 0.96rem;
   }
 }
+
+/* ==========================================================================
+   Glossary Hub Redesign (Book Counts, Chapter Grouping, Compact List, 40s Directory)
+   ========================================================================== */
+.glossary-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.glossary-mode-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.glossary-toggle-btn {
+  border: 1px solid rgba(168, 66, 57, 0.34);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--vermilion);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.glossary-toggle-btn.active-vermilion {
+  background: var(--vermilion);
+  color: #f8f5ee;
+  border-color: var(--vermilion);
+}
+
+.view-mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(25, 59, 53, 0.08);
+  border: 1px solid rgba(25, 59, 53, 0.15);
+}
+
+.view-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.view-mode-btn.active {
+  background: var(--celadon-deep);
+  color: #f8f5ee;
+}
+
+.glossary-book-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.glossary-book-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(45, 97, 89, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-primary);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.glossary-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(45, 97, 89, 0.12);
+  color: var(--celadon-deep);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.glossary-book-chip.active {
+  background: var(--celadon-deep);
+  color: #f8f5ee;
+  border-color: var(--celadon-deep);
+}
+
+.glossary-book-chip.active .glossary-chip-count {
+  background: rgba(248, 245, 238, 0.22);
+  color: #f8f5ee;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glossary-toggle-btn:hover {
+    background: rgba(168, 66, 57, 0.1);
+  }
+
+  .glossary-toggle-btn.active-vermilion:hover {
+    background: #8a2c24;
+  }
+
+  .glossary-book-chip:hover {
+    border-color: var(--celadon-deep);
+    background: rgba(45, 97, 89, 0.09);
+  }
+
+  .glossary-book-chip.active:hover {
+    background: var(--celadon-mid);
+  }
+}
+
+.glossary-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+
+.glossary-status-text {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.glossary-collapse-all-btn {
+  border: 1px solid rgba(45, 97, 89, 0.28);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--celadon-deep);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glossary-book-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glossary-book-section {
+  border: 1px solid rgba(45, 97, 89, 0.22);
+  border-radius: 14px;
+  background: rgba(250, 247, 240, 0.72);
+  overflow: hidden;
+}
+
+.glossary-book-header {
+  width: 100%;
+  border: none;
+  background: linear-gradient(90deg, rgba(25, 59, 53, 0.08), rgba(25, 59, 53, 0.03));
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  border-bottom: 1px solid rgba(45, 97, 89, 0.14);
+}
+
+.glossary-book-header-static {
+  cursor: default;
+}
+
+.glossary-book-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.glossary-book-title {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.05em;
+}
+
+.glossary-book-badge {
+  font-size: 0.76rem;
+  color: var(--celadon-deep);
+  background: rgba(45, 97, 89, 0.1);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+}
+
+.glossary-book-chevron {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.glossary-chapter-groups {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.glossary-chapter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glossary-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(45, 97, 89, 0.22);
+}
+
+.glossary-chapter-name {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--celadon-deep);
+}
+
+.glossary-chapter-count {
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.glossary-chapter-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--celadon-deep);
+  text-decoration: none;
+}
+
+.glossary-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.glossary-compact-row {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(45, 97, 89, 0.14);
+  border-radius: 10px;
+  padding: 8px 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.glossary-compact-row.expanded {
+  border-color: rgba(45, 97, 89, 0.36);
+  background: #ffffff;
+}
+
+.glossary-compact-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.glossary-compact-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.glossary-compact-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--vermilion);
+}
+
+.tricky-dot {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(168, 66, 57, 0.12);
+  color: var(--vermilion);
+  border: 1px solid rgba(168, 66, 57, 0.25);
+  vertical-align: middle;
+}
+
+.glossary-expand-arrow {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+.glossary-compact-detail {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(45, 97, 89, 0.18);
+}
+
+/* 40s Audio Directory List */
+.audio-dir-list {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audio-dir-item {
+  padding: 14px 16px;
+  transition: border-color 0.18s ease;
+}
+
+.audio-dir-item.active {
+  border-color: var(--celadon-deep);
+  background: linear-gradient(135deg, rgba(246, 243, 236, 0.96), rgba(232, 241, 237, 0.72));
+}
+
+.audio-dir-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.audio-dir-play {
+  width: 40px;
+  height: 40px;
+}
+
+.audio-dir-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.audio-dir-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.audio-dir-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.audio-dir-vol {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.audio-dir-tagline {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.audio-dir-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.audio-dir-bar {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(25, 59, 53, 0.15);
+  overflow: hidden;
+}
+
+.audio-dir-bar-fill {
+  height: 100%;
+  background: var(--celadon-deep);
+  transition: width 0.2s linear;
+}
+
+.audio-dir-timer {
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--celadon-deep);
+  flex-shrink: 0;
+}
+
+.audio-dir-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .glossary-book-header {
+    padding: 11px 14px;
+  }
+
+  .glossary-chapter-groups,
+  .audio-dir-list {
+    padding: 12px;
+  }
+
+  .glossary-compact-main {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .glossary-expand-arrow {
+    margin-left: 0;
+  }
+
+  .audio-dir-main {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .audio-dir-actions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(45, 97, 89, 0.16);
+  }
+}
