@@ -63,6 +63,16 @@ const BOOK_SHELF_ITEMS = [
     image: 'images/wenzhengming-studio.jpg',
   },
   {
+    id: 'shijian',
+    route: '#/book/shijian',
+    title: '《史記・資治通鑑》',
+    subtitle: '真實人物・成敗鑑鏡',
+    countLabel: '4 篇人物專欄',
+    seal: '史鑑',
+    desc: '張良圯上納履、將相和、蕭何月下追韓信與范蠡功成身退，附一分鐘歷史小劇場。',
+    image: 'images/mayuan-hanjiang.jpg',
+  },
+  {
     id: 'thirtysix',
     route: '#/book/thirtysix',
     title: '《三十六計》',
@@ -102,7 +112,7 @@ export function HomeLobby({
         onNavigate={onNavigate}
       />
 
-      {/* Seven Classics Bookshelf At-a-Glance */}
+      {/* Eight Classics Bookshelf At-a-Glance (4x2 Desktop, 2x4 Fold) */}
       <section
         id="bookshelf-section"
         className="lobby-section"
@@ -111,10 +121,10 @@ export function HomeLobby({
         <div className="section-head">
           <div>
             <div className="section-kicker">
-              SEVEN CLASSICS · 全站藏書一眼覽
+              EIGHT CLASSICS · 全站藏書一眼覽
             </div>
             <h2 id="bookshelf-heading" className="section-title">
-              七部古典策略與修心書架
+              八部古典策略與修心書架
             </h2>
           </div>
           <div className="lobby-head-right">

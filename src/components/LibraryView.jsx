@@ -7,7 +7,7 @@ const BOOK_META = {
   all: {
     kicker: 'UNIFIED LIBRARY · 典籍書閣總覽',
     title: '全部古典精讀策論',
-    desc: '彙集《鬼谷子》、《六韜》、《孫子兵法》、《戰國策・韓非子》、《道德經・曾國藩》與《易經・易傳》共 42 篇完整長篇策論；點選上方書籤即可切換單部典籍或《三十六計》速查卡。',
+    desc: '彙集八部古典策略與修心典籍共 46 篇完整長篇策論；點選上方書籤即可切換單部典籍或《三十六計》速查卡。',
   },
   guiguzi: {
     kicker: 'GUIGUZI · 戰國縱橫家鼻祖',
@@ -38,6 +38,11 @@ const BOOK_META = {
     kicker: 'I CHING & TEN WINGS · 時位與週期智慧',
     title: '《易經・易傳》處世專卷',
     desc: '去玄學化、不談占卜，精解乾卦六龍、坤卦履霜、謙卦六吉、繫辭藏器待時、否泰週期與家人卦身教。',
+  },
+  shijian: {
+    kicker: 'SHIJI & ZIZHI TONGJIAN · 真實人物成敗鑑鏡',
+    title: '《史記・資治通鑑》人物成敗專欄',
+    desc: '以四篇史傳經典人物小劇場，拆解張良忍辱、將相大局、蕭何識才與范蠡功成身退的真實人生進退。',
   },
   thirtysix: {
     kicker: 'THIRTY-SIX STRATAGEMS · 錦囊速查專卷',
@@ -71,6 +76,7 @@ export function LibraryView({
   const zhanguoceCount = CHAPTERS.filter((c) => c.bookId === 'zhanguoce').length;
   const xiuxinCount = CHAPTERS.filter((c) => c.bookId === 'xiuxin').length;
   const yijingCount = CHAPTERS.filter((c) => c.bookId === 'yijing').length;
+  const shijianCount = CHAPTERS.filter((c) => c.bookId === 'shijian').length;
   const savedCount = readingState.bookmarks.filter((id) =>
     CHAPTERS.some((c) => c.id === id)
   ).length;
@@ -86,6 +92,7 @@ export function LibraryView({
     { id: 'zhanguoce', label: `戰國策・韓非子（${zhanguoceCount}）` },
     { id: 'xiuxin', label: `道德經・曾國藩（${xiuxinCount}）` },
     { id: 'yijing', label: `易經・易傳（${yijingCount}）` },
+    { id: 'shijian', label: `史記・資治通鑑（${shijianCount}）` },
     { id: 'thirtysix', label: `三十六計（${THIRTY_SIX_CARDS.length} 計）` },
     { id: 'saved', label: `★ 已收藏（${savedCount}）` },
   ];

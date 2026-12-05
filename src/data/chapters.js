@@ -5,6 +5,7 @@ import { CULTIVATION_CHAPTERS } from './cultivationChapters';
 import { STATION7_SUNZI, STATION7_ZHANGUOCE } from './station7Chapters';
 import { YIJING_CHAPTERS } from './yijingChapters';
 import { STATION9_GUIGUZI, STATION9_LIUTAO } from './station9Chapters';
+import { SHIJIAN_CHAPTERS } from './shijianChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
 import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
@@ -264,6 +265,30 @@ export const DAILY_SLIPS = [
     book: '《六韜・勵軍》',
     quote: '將冬不服裘，夏不操扇，雨不張蓋；將不身服禮，無以知士卒之寒暑。',
     note: '無論帶隊還是持家，唯有親身同甘共苦、體恤對方冷暖，才能贏得真正凝聚力。',
+  },
+  {
+    id: 'zhangliang',
+    book: '《史記・張良圯上納履》',
+    quote: '孺子可教矣！後五日平明，與我會此。',
+    note: '關鍵時刻按住一時意氣與傲氣，才接得住真正高人的點撥與大局。',
+  },
+  {
+    id: 'jiangxianghe',
+    book: '《史記・將相和》',
+    quote: '吾所以為此者，以先國家之急而後私讎也。',
+    note: '把共同大局與家和擺在個人面子前面，對手也能化為最強拍檔。',
+  },
+  {
+    id: 'xiaohe',
+    book: '《史記・蕭何月下追韓信》',
+    quote: '諸將易得耳。至如信者，國士無雙。',
+    note: '識出真正不可替代的良才與知己時，別吝惜格局與誠意，果斷力保珍惜。',
+  },
+  {
+    id: 'fanli',
+    book: '《史記・范蠡功成身退》',
+    quote: '蜚鳥盡，良弓藏；狡兔死，走狗烹。',
+    note: '在掌聲最響亮的高峰懂得適時轉身與交棒，方能活出最自在的下半場。',
   },
 ];
 
@@ -1191,5 +1216,6 @@ export const CHAPTERS = [
   ...STATION7_ZHANGUOCE,
   ...CULTIVATION_CHAPTERS,
   ...YIJING_CHAPTERS,
+  ...SHIJIAN_CHAPTERS,
 ];
 
