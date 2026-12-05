@@ -34,12 +34,8 @@ export function Navbar({
           >
             <span className="seal-solid brand-seal">策</span>
             <span>
-              <span className="brand-title" style={{ display: 'block' }}>
-                華夏策略學
-              </span>
-              <span className="brand-sub" style={{ display: 'block' }}>
-                古典謀略・當代實踐・粵音精讀
-              </span>
+              <span className="brand-title">華夏策略學</span>
+              <span className="brand-sub">古典謀略・當代實踐・粵音精讀</span>
             </span>
           </a>
 

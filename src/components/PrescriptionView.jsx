@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { PRESCRIPTIONS, RX_CATEGORIES } from '../data/prescriptions';
 import { CHAPTERS } from '../data/chapters';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 export function PrescriptionView({ onNavigate }) {
   const [category, setCategory] = useState('全部處方');
   const [selectedId, setSelectedId] = useState(PRESCRIPTIONS[0].id);
-  const [copiedId, setCopiedId] = useState(null);
+  const [copyState, setCopyState] = useState({ id: null, status: 'idle' });
 
   const visibleList = useMemo(() => {
     if (category === '全部處方') return PRESCRIPTIONS;
@@ -33,27 +34,18 @@ export function PrescriptionView({ onNavigate }) {
       btnEl.blur();
     }
     setSelectedId(rxId);
-    setCopiedId(null);
-    // On smaller screens, smoothly scroll the opened prescription card into view
-    if (typeof window !== 'undefined' && window.innerWidth <= 960) {
-      setTimeout(() => {
-        document
-          .getElementById('rx-detail-panel')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 40);
-    }
+    setCopyState({ id: null, status: 'idle' });
   };
 
   const handleCopyGolden = async () => {
     const text = `【${activeRx.pain}】\n應對金句：${activeRx.goldenLine}\n—— 華夏策略學・痛點處方籤`;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback still shows confirmation for local environments
-    }
-    setCopiedId(activeRx.id);
+    const ok = await copyTextToClipboard(text);
+    const targetId = activeRx.id;
+    setCopyState({ id: targetId, status: ok ? 'ok' : 'fail' });
     setTimeout(() => {
-      setCopiedId((curr) => (curr === activeRx.id ? null : curr));
+      setCopyState((curr) =>
+        curr.id === targetId ? { id: null, status: 'idle' } : curr
+      );
     }, 2400);
   };
 
@@ -98,7 +90,7 @@ export function PrescriptionView({ onNavigate }) {
               className={`pill-btn ${category === cat ? 'active' : ''}`}
               onClick={() => {
                 setCategory(cat);
-                setCopiedId(null);
+                setCopyState({ id: null, status: 'idle' });
               }}
             >
               {cat}
@@ -108,32 +100,37 @@ export function PrescriptionView({ onNavigate }) {
       </div>
 
       <div className="rx-layout">
-        {/* Left: Pain-Point Selector List */}
-        <div className="rx-list" role="listbox" aria-label="選擇你的當下困擾">
-          {visibleList.map((item, idx) => {
-            const isSelected = item.id === activeRx.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                id={`btn-pick-${item.id}`}
-                role="option"
-                aria-selected={isSelected}
-                className={`rx-pick-btn ${isSelected ? 'active' : ''}`}
-                onClick={(e) => handlePickRx(item.id, e.currentTarget)}
-              >
-                <div className="rx-pick-meta">
-                  <span className="rx-pick-num">第 {idx + 1} 帖</span>
-                  <span className="mini-tag">{item.category}</span>
-                </div>
-                <div className="rx-pick-title">{item.pain}</div>
-                <div className="rx-pick-tag">{item.tag}</div>
-              </button>
-            );
-          })}
+        {/* Left (Desktop) / Top Horizontal Swipe Rail (Mobile & Fold): Pain-Point Selector */}
+        <div className="rx-list-wrap">
+          <div className="rx-swipe-hint">
+            ← 左右滑動挑選困擾（共 {visibleList.length} 帖），下方即時開方 →
+          </div>
+          <div className="rx-list" role="listbox" aria-label="選擇你的當下困擾">
+            {visibleList.map((item, idx) => {
+              const isSelected = item.id === activeRx.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  id={`btn-pick-${item.id}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`rx-pick-btn ${isSelected ? 'active' : ''}`}
+                  onClick={(e) => handlePickRx(item.id, e.currentTarget)}
+                >
+                  <div className="rx-pick-meta">
+                    <span className="rx-pick-num">第 {idx + 1} 帖</span>
+                    <span className="mini-tag">{item.category}</span>
+                  </div>
+                  <div className="rx-pick-title">{item.pain}</div>
+                  <div className="rx-pick-tag">{item.tag}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Right: Active Strategy Prescription Scroll */}
+        {/* Right (Desktop) / Immediately Below Rail (Mobile & Fold): Active Prescription Scroll */}
         <article
           id="rx-detail-panel"
           key={activeRx.id}
@@ -204,7 +201,11 @@ export function PrescriptionView({ onNavigate }) {
                 className="status-pill-btn active-celadon"
                 onClick={handleCopyGolden}
               >
-                {copiedId === activeRx.id ? '✓ 已複製金句' : '複製金句'}
+                {copyState.id === activeRx.id && copyState.status === 'ok'
+                  ? '✓ 已複製金句'
+                  : copyState.id === activeRx.id && copyState.status === 'fail'
+                    ? '未能自動複製，請長按選取'
+                    : '複製金句'}
               </button>
             </div>
             <p className="rx-golden-quote">{activeRx.goldenLine}</p>

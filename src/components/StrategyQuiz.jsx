@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { QUIZ_QUESTIONS, STRATEGY_ARCHETYPES } from '../data/quiz';
 import { CHAPTERS } from '../data/chapters';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 function computeArchetype(answers) {
   const tally = { taigong: 0, guiguzi: 0, sunzi: 0, soft: 0 };
@@ -21,7 +22,7 @@ function computeArchetype(answers) {
 export function StrategyQuiz({ onNavigate }) {
   const [step, setStep] = useState(0); // 0..length-1 for questions, length for result
   const [answers, setAnswers] = useState([]);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'ok' | 'fail'
 
   const total = QUIZ_QUESTIONS.length;
   const isFinished = step >= total;
@@ -45,7 +46,7 @@ export function StrategyQuiz({ onNavigate }) {
   const handleRestart = () => {
     setAnswers([]);
     setStep(0);
-    setCopied(false);
+    setCopyStatus('idle');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -65,14 +66,9 @@ export function StrategyQuiz({ onNavigate }) {
 
     const handleShareCopy = async () => {
       const shareText = `我在「華夏策略學」測出我的策略原型是【${result.title}】——${result.subtitle}。\n一起來測測你的古典謀略性格：${window.location.origin}${window.location.pathname}#/quiz`;
-      try {
-        await navigator.clipboard.writeText(shareText);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2600);
-      } catch {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2600);
-      }
+      const ok = await copyTextToClipboard(shareText);
+      setCopyStatus(ok ? 'ok' : 'fail');
+      setTimeout(() => setCopyStatus('idle'), 2600);
     };
 
     return (
@@ -162,7 +158,11 @@ export function StrategyQuiz({ onNavigate }) {
               className="btn-primary"
               onClick={handleShareCopy}
             >
-              {copied ? '✓ 已複製結果文案，可直接貼上分享' : '複製測驗結果分享'}
+              {copyStatus === 'ok'
+                ? '✓ 已複製結果文案，可直接貼上分享'
+                : copyStatus === 'fail'
+                  ? '未能自動複製，請手動截圖分享'
+                  : '複製測驗結果分享'}
             </button>
             <button
               type="button"

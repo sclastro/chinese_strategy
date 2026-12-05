@@ -1,9 +1,10 @@
 // Hong Kong Cantonese Audio Engine
-// Plays pre-generated studio zh-HK Neural MP3 clips with automatic Web Speech API fallback.
+// Plays pre-generated studio zh-HK Neural MP3 clips with safe Web Speech API fallback.
 
 import { assetUrl } from './assetUrl';
 
 let activeAudio = null;
+let playbackToken = 0;
 
 function findCantoneseVoice() {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -18,7 +19,10 @@ function findCantoneseVoice() {
 }
 
 export function stopCantoneseAudio() {
+  playbackToken += 1;
   if (activeAudio) {
+    activeAudio.onended = null;
+    activeAudio.onerror = null;
     activeAudio.pause();
     activeAudio.currentTime = 0;
     activeAudio = null;
@@ -35,8 +39,10 @@ export function playCantoneseAudio({
   onEnd,
 }) {
   stopCantoneseAudio();
+  const token = playbackToken;
 
   const finish = () => {
+    if (token !== playbackToken) return;
     activeAudio = null;
     if (onEnd) onEnd();
   };
@@ -45,26 +51,39 @@ export function playCantoneseAudio({
     const src = assetUrl(`audio/${audioId}.mp3`);
     const audio = new Audio(src);
     activeAudio = audio;
+    let fellBack = false;
 
-    audio.onended = finish;
-    audio.onerror = () => {
+    const triggerFallback = () => {
+      // Never fall back if user intentionally stopped, switched clips, or already fell back
+      if (token !== playbackToken || activeAudio !== audio || fellBack) return;
+      fellBack = true;
+      audio.onended = null;
+      audio.onerror = null;
       activeAudio = null;
-      speakWithWebSpeech(ttsFallbackText, onStart, finish);
+      speakWithWebSpeech(ttsFallbackText, token, onStart, finish);
     };
 
+    audio.onended = finish;
+    audio.onerror = triggerFallback;
+
     if (onStart) onStart('studio');
-    audio.play().catch(() => {
-      activeAudio = null;
-      speakWithWebSpeech(ttsFallbackText, onStart, finish);
+    audio.play().catch((err) => {
+      if (err && err.name === 'AbortError') return;
+      triggerFallback();
     });
     return;
   }
 
-  speakWithWebSpeech(ttsFallbackText, onStart, finish);
+  speakWithWebSpeech(ttsFallbackText, token, onStart, finish);
 }
 
-function speakWithWebSpeech(text, onStart, onEnd) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
+function speakWithWebSpeech(text, token, onStart, onEnd) {
+  if (
+    token !== playbackToken ||
+    typeof window === 'undefined' ||
+    !('speechSynthesis' in window) ||
+    !text
+  ) {
     if (onEnd) onEnd();
     return;
   }
@@ -75,8 +94,13 @@ function speakWithWebSpeech(text, onStart, onEnd) {
   const voice = findCantoneseVoice();
   if (voice) utter.voice = voice;
 
-  utter.onend = onEnd;
-  utter.onerror = onEnd;
+  const done = () => {
+    if (token !== playbackToken) return;
+    if (onEnd) onEnd();
+  };
+
+  utter.onend = done;
+  utter.onerror = done;
 
   if (onStart) onStart('webspeech');
   window.speechSynthesis.speak(utter);

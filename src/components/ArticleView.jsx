@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { CHAPTERS } from '../data/chapters';
 import { InlineSpeakerButton, SpeakerIcon } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
@@ -34,6 +34,18 @@ export function ArticleView({
   const [activeGloss, setActiveGloss] = useState(
     () => Object.keys(chapter.glossary)[0] || null
   );
+  const quickJumpRef = useRef(null);
+
+  useEffect(() => {
+    const container = quickJumpRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector('.jump-pill.active');
+    if (activeEl) {
+      const targetLeft =
+        activeEl.offsetLeft - container.clientWidth / 2 + activeEl.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+    }
+  }, [chapter.id]);
 
   const sc = chapter.scenarios[scenario];
   const ta = chapter.titleAudio;
@@ -64,7 +76,11 @@ export function ArticleView({
           ← 返回典籍書閣（{CHAPTERS.length} 篇總覽）
         </a>
 
-        <div className="quick-jump" aria-label="快速切換篇章">
+        <div
+          ref={quickJumpRef}
+          className="quick-jump"
+          aria-label="快速切換篇章（可左右滑動）"
+        >
           {CHAPTERS.map((item) => (
             <a
               key={item.id}
