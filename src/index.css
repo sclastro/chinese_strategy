@@ -3272,3 +3272,223 @@ button {
 
 
 
+
+/* ==========================================================================
+   Station 11: 30-Second Hong Kong Cantonese Audio Briefing Player
+   ========================================================================== */
+.briefing-card {
+  margin: 0 0 26px;
+  padding: 20px 24px;
+  background: linear-gradient(
+    135deg,
+    rgba(242, 238, 229, 0.96),
+    rgba(232, 241, 237, 0.72)
+  );
+  border-color: rgba(45, 97, 89, 0.34);
+}
+
+.briefing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.briefing-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.briefing-seal {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.briefing-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+}
+
+.briefing-sub {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.briefing-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.briefing-chip-btn {
+  border: 1px solid rgba(45, 97, 89, 0.32);
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--celadon-deep);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.briefing-chip-btn.active {
+  background: var(--celadon-deep);
+  color: #f8f5ee;
+  border-color: var(--celadon-deep);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .briefing-chip-btn:hover {
+    background: rgba(45, 97, 89, 0.12);
+    border-color: var(--celadon-deep);
+  }
+
+  .briefing-chip-btn.active:hover {
+    background: var(--celadon-mid);
+  }
+}
+
+.briefing-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.briefing-play-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: var(--celadon-deep);
+  color: #f8f5ee;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(25, 59, 53, 0.55);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.briefing-play-btn.playing {
+  background: var(--vermilion);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .briefing-play-btn:hover {
+    transform: scale(1.05);
+    background: var(--celadon-mid);
+  }
+
+  .briefing-play-btn.playing:hover {
+    background: #8a2c24;
+  }
+}
+
+.briefing-progress-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.briefing-range {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(
+    to right,
+    var(--celadon-deep) 0%,
+    var(--celadon-deep) var(--progress, 0%),
+    rgba(25, 59, 53, 0.16) var(--progress, 0%),
+    rgba(25, 59, 53, 0.16) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.briefing-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--celadon-deep);
+  border: 2px solid #f8f5ee;
+  box-shadow: 0 2px 6px rgba(25, 59, 53, 0.35);
+}
+
+.briefing-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--celadon-deep);
+  border: 2px solid #f8f5ee;
+  box-shadow: 0 2px 6px rgba(25, 59, 53, 0.35);
+}
+
+.briefing-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+.briefing-error {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  color: var(--vermilion);
+}
+
+.briefing-transcript {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(45, 97, 89, 0.28);
+}
+
+.briefing-transcript-label {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--celadon-deep);
+  margin-bottom: 6px;
+}
+
+.briefing-transcript-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--ink-primary);
+}
+
+.briefing-mini-pill {
+  background: rgba(45, 97, 89, 0.1);
+  color: var(--celadon-deep);
+  border-color: rgba(45, 97, 89, 0.25);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .briefing-card {
+    padding: 16px;
+  }
+
+  .briefing-title {
+    font-size: 0.96rem;
+  }
+}

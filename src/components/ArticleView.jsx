@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { CHAPTERS } from '../data/chapters';
 import { InlineSpeakerButton, SpeakerIcon } from './SpeakerButton';
+import { AudioBriefingPlayer } from './AudioBriefingPlayer';
 import { assetUrl } from '../utils/assetUrl';
 
 function getSmartRelatedChapters(current) {
@@ -209,6 +210,13 @@ export function ArticleView({
           </aside>
         </div>
       </section>
+
+      {/* 30-Second Hong Kong Cantonese Audio Briefing Player */}
+      <AudioBriefingPlayer
+        key={`brief-${chapter.id}`}
+        chapterId={chapter.id}
+        chapterTitle={chapter.title}
+      />
 
       {/* Split Reading Room: Original Quote + Cantonese Audio | Elegant Translation */}
       <section className="reading-split">

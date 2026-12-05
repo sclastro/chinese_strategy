@@ -238,11 +238,13 @@ export function HomeLobby({
               <div>
                 <div className="feature-entry-head">
                   <span className="seal-solid feature-seal">粵音</span>
-                  <span className="feature-kicker">{glossaryCount} 組生僻字正音庫</span>
+                  <span className="feature-kicker">
+                    {glossaryCount} 組正音 · {totalChapters} 篇 30 秒聽書
+                  </span>
                 </div>
-                <h3 className="feature-title">古籍難字粵語詞典</h3>
+                <h3 className="feature-title">古籍粵音詞典與 30 秒聽書</h3>
                 <p className="feature-desc">
-                  收錄捭闔、抵巇、豹韜、馮諼、說難、昳麗、逆鱗等粵拼、近音與香港廣東話讀音。
+                  全站 {totalChapters} 篇策論皆附「🎧 30 秒地道香港廣東話導讀」，兼備生僻字粵拼正音與一鍵播音詞典。
                 </p>
               </div>
               <span className="read-cta">翻閱詞典 →</span>

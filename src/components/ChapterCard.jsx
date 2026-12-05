@@ -95,7 +95,8 @@ export function ChapterCard({
 
       <div className="chapter-card-footer">
         <div className="tag-row">
-          {chapter.pills.slice(0, 2).map((pill) => (
+          <span className="mini-tag briefing-mini-pill">🎧 30秒聽書</span>
+          {chapter.pills.slice(0, 1).map((pill) => (
             <span key={pill} className="mini-tag">
               {pill}
             </span>

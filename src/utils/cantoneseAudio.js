@@ -4,7 +4,14 @@
 import { assetUrl } from './assetUrl';
 
 let activeAudio = null;
+let activeFinishCallback = null;
 let playbackToken = 0;
+const externalStopListeners = new Set();
+
+export function onStopCantoneseAudio(listener) {
+  externalStopListeners.add(listener);
+  return () => externalStopListeners.delete(listener);
+}
 
 function findCantoneseVoice() {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -18,7 +25,7 @@ function findCantoneseVoice() {
   );
 }
 
-export function stopCantoneseAudio() {
+export function stopCantoneseAudio(skipExternal = false) {
   playbackToken += 1;
   if (activeAudio) {
     activeAudio.onended = null;
@@ -30,6 +37,24 @@ export function stopCantoneseAudio() {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+  if (activeFinishCallback) {
+    const cb = activeFinishCallback;
+    activeFinishCallback = null;
+    try {
+      cb();
+    } catch {
+      // Ignore callback errors
+    }
+  }
+  if (!skipExternal) {
+    externalStopListeners.forEach((fn) => {
+      try {
+        fn();
+      } catch {
+        // Ignore listener errors
+      }
+    });
+  }
 }
 
 export function playCantoneseAudio({
@@ -40,10 +65,12 @@ export function playCantoneseAudio({
 }) {
   stopCantoneseAudio();
   const token = playbackToken;
+  activeFinishCallback = onEnd || null;
 
   const finish = () => {
     if (token !== playbackToken) return;
     activeAudio = null;
+    activeFinishCallback = null;
     if (onEnd) onEnd();
   };
 
