@@ -53,6 +53,16 @@ const BOOK_SHELF_ITEMS = [
     image: 'images/mayuan-water.jpg',
   },
   {
+    id: 'yijing',
+    route: '#/book/yijing',
+    title: '《易經・易傳》',
+    subtitle: '時位進退・見微知著',
+    countLabel: '6 篇易理精讀',
+    seal: '時位',
+    desc: '去玄學化精解乾卦六龍、坤卦履霜、謙卦、藏器待時、否泰週期與家人卦身教。',
+    image: 'images/wenzhengming-studio.jpg',
+  },
+  {
     id: 'thirtysix',
     route: '#/book/thirtysix',
     title: '《三十六計》',
@@ -92,7 +102,7 @@ export function HomeLobby({
         onNavigate={onNavigate}
       />
 
-      {/* Six Classics Bookshelf At-a-Glance (3x2 Desktop, 2x3 Fold) */}
+      {/* Seven Classics Bookshelf At-a-Glance */}
       <section
         id="bookshelf-section"
         className="lobby-section"
@@ -101,10 +111,10 @@ export function HomeLobby({
         <div className="section-head">
           <div>
             <div className="section-kicker">
-              SIX CLASSICS · 全站藏書一眼覽
+              SEVEN CLASSICS · 全站藏書一眼覽
             </div>
             <h2 id="bookshelf-heading" className="section-title">
-              六部古典策略與修心書架
+              七部古典策略與修心書架
             </h2>
           </div>
           <div className="lobby-head-right">

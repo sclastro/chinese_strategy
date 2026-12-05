@@ -3,6 +3,7 @@ import { PERSUASION_CHAPTERS } from './persuasionChapters';
 import { ADVANCED_CHAPTERS } from './advancedChapters';
 import { CULTIVATION_CHAPTERS } from './cultivationChapters';
 import { STATION7_SUNZI, STATION7_ZHANGUOCE } from './station7Chapters';
+import { YIJING_CHAPTERS } from './yijingChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
 import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
@@ -202,6 +203,42 @@ export const DAILY_SLIPS = [
     book: '《孫子兵法・用間》',
     quote: '先知者，不可取於鬼神，必取於人，知敵之情者也。',
     note: '重大抉擇前別靠猜想或運氣，多向有真實經驗的過來人核實一手實情。',
+  },
+  {
+    id: 'qianlong',
+    book: '《易經・乾卦》',
+    quote: '潛龍勿用；見龍在田；君子終日乾乾，夕惕若。',
+    note: '看清自己此刻身處哪個階段：未成氣候時沉心蓄力，嶄露頭角後更須警醒。',
+  },
+  {
+    id: 'kunshuang',
+    book: '《易經・坤卦》',
+    quote: '履霜，堅冰至。積善之家，必有餘慶。',
+    note: '危機與福報皆非一朝一夕；早察第一層薄霜，並日日累積厚道與誠信。',
+  },
+  {
+    id: 'qiangwa',
+    book: '《易經・謙卦》',
+    quote: '天道虧盈而益謙；君子以裒多益寡，稱物平施。',
+    note: '心裡有山、外表如地，越有實力越放低姿態，方能六爻皆吉。',
+  },
+  {
+    id: 'cangqi',
+    book: '《易傳・繫辭》',
+    quote: '君子藏器於身，待時而動，何不利之有？',
+    note: '平日安靜打磨真本事不張揚，關鍵先機一現便不俟終日果斷出手。',
+  },
+  {
+    id: 'pitai',
+    book: '《易經・否泰》',
+    quote: '無平不陂，無往不復；安而不忘危，存而不忘亡。',
+    note: '順境時預留安全邊際不揮霍，逆境時守住定力與底線靜待轉機。',
+  },
+  {
+    id: 'jiaren',
+    book: '《易經・家人卦》',
+    quote: '風自火出，家人；君子以言有物，而行有恆。',
+    note: '治家與帶隊無他訣：說話務實算數，做事原則一貫，家道正則萬事安。',
   },
 ];
 
@@ -1095,5 +1132,6 @@ export const CHAPTERS = [
   ...ENRICHED_LEGACY.filter((c) => c.bookId === 'zhanguoce'),
   ...STATION7_ZHANGUOCE,
   ...CULTIVATION_CHAPTERS,
+  ...YIJING_CHAPTERS,
 ];
 

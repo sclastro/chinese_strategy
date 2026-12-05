@@ -147,7 +147,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
           古籍難字・香港粵語發音詞典
         </h1>
         <p style={{ margin: '0 0 20px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '680px' }}>
-          彙集《鬼谷子》、《六韜》、《孫子兵法》、《戰國策》、《韓非子》、《道德經》、《曾國藩家書》與《三十六計》全站生僻字與常見易讀錯正音（如「捭闔」、「抵巇」、「唐雎」、「縞素」、「五蠹」、「用間」、「所惡」、「幾於道」），點選揚聲器即可收聽標準香港廣東話讀音。
+          彙集《鬼谷子》、《六韜》、《孫子兵法》、《戰國策》、《韓非子》、《道德經》、《曾國藩家書》、《易經・易傳》與《三十六計》全站生僻字與常見易讀錯正音（如「捭闔」、「乾卦」、「見龍」、「否泰」、「裒多益寡」、「縞素」、「五蠹」、「用間」），點選揚聲器即可收聽標準香港廣東話讀音。
         </p>
 
         <div className="glossary-controls">
@@ -158,7 +158,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
               className="search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋古字、粵拼或近音：如「唐雎」「五蠹」「用間」「縞素」「wu3」…"
+              placeholder="搜尋古字、粵拼或近音：如「乾卦」「否泰」「裒多」「見龍」「pei2」…"
               aria-label="搜尋古籍難字粵語發音"
             />
             {query && (
@@ -181,6 +181,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
               { id: 'sunzi', label: '孫子兵法' },
               { id: 'zhanguoce', label: '戰國策・韓非子' },
               { id: 'xiuxin', label: '道德經・曾國藩' },
+              { id: 'yijing', label: '易經・易傳' },
               { id: 'thirtysix', label: '三十六計' },
             ].map((b) => (
               <button
