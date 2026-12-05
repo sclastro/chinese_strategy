@@ -56,10 +56,10 @@ const BOOK_SHELF_ITEMS = [
     id: 'yijing',
     route: '#/book/yijing',
     title: '《易經・易傳》',
-    subtitle: '時位進退・見微知著',
-    countLabel: '6 篇易理精讀',
+    subtitle: '時位進退・十翼心法',
+    countLabel: '10 篇易理精讀',
     seal: '時位',
-    desc: '去玄學化精解乾卦六龍、坤卦履霜、謙卦、藏器待時、否泰週期與家人卦身教。',
+    desc: '橫跨本經六卦與《易傳・繫辭》：乾坤謙家人、藏器待時、窮變通久、六辭觀心與憂患九卦。',
     image: 'images/wenzhengming-studio.jpg',
   },
   {

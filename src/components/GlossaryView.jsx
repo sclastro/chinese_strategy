@@ -178,7 +178,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     };
   }, [stopDirectoryAudio]);
 
-  // Exact per-book counts for lexicon (144) & audio guides (46)
+  // Exact per-book counts for lexicon & 40s audio guides
   const lexiconCounts = useMemo(() => {
     const counts = { all: allEntries.length, tricky: 0 };
     allEntries.forEach((e) => {
@@ -420,7 +420,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
         <p style={{ margin: '0 0 18px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '720px' }}>
           {hubTab === 'lexicon'
             ? '依八部古典典籍與篇章系統歸類，每部書均標明詞條實數；預設「精簡速覽列」助你一眼掃視粵拼與近音，點選任一行即可展開詳細釋義，亦可一鍵篩選「必考易錯正音」。'
-            : '全站 46 篇策論皆以優雅正體書面語配標準香港粵語錄製，每篇約 40 秒。無須逐篇翻頁，可在此按八部典籍隨時點聽，並同步展開典雅導讀文字稿。'}
+            : `全站 ${CHAPTERS.length} 篇策論皆以優雅正體書面語配標準香港粵語錄製，每篇約 40 秒。無須逐篇翻頁，可在此按八部典籍隨時點聽，並同步展開典雅導讀文字稿。`}
         </p>
 
         {/* Search + Quick Controls */}
