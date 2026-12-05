@@ -7,7 +7,7 @@ const BOOK_META = {
   all: {
     kicker: 'UNIFIED LIBRARY · 典籍書閣總覽',
     title: '全部古典精讀策論',
-    desc: '彙集《鬼谷子》、《六韜》、《孫子兵法》與《戰國策・韓非子》共 22 篇完整長篇策論；點選上方書籤即可切換單部典籍或《三十六計》速查卡。',
+    desc: '彙集《鬼谷子》、《六韜》、《孫子兵法》、《戰國策・韓非子》與《道德經・曾國藩》共 26 篇完整長篇策論；點選上方書籤即可切換單部典籍或《三十六計》速查卡。',
   },
   guiguzi: {
     kicker: 'GUIGUZI · 戰國縱橫家鼻祖',
@@ -28,6 +28,11 @@ const BOOK_META = {
     kicker: 'HISTORICAL PERSUASION · 歷史說服現場',
     title: '《戰國策・韓非子》說服案例專欄',
     desc: '以真實歷史小劇場拆解委婉納諫、柔情破冰、遠見布局與避開尊嚴逆鱗的溝通精髓。',
+  },
+  xiuxin: {
+    kicker: 'CULTIVATION & RESILIENCE · 修心格局專卷',
+    title: '《道德經・曾國藩家書》修心專卷',
+    desc: '結合老子「上善若水、知止不殆」與曾國藩「結硬寨打呆仗、花未全開月未圓」，修得穿越順逆境的厚德定力。',
   },
   thirtysix: {
     kicker: 'THIRTY-SIX STRATAGEMS · 錦囊速查專卷',
@@ -59,6 +64,7 @@ export function LibraryView({
   const liutaoCount = CHAPTERS.filter((c) => c.bookId === 'liutao').length;
   const sunziCount = CHAPTERS.filter((c) => c.bookId === 'sunzi').length;
   const zhanguoceCount = CHAPTERS.filter((c) => c.bookId === 'zhanguoce').length;
+  const xiuxinCount = CHAPTERS.filter((c) => c.bookId === 'xiuxin').length;
   const savedCount = readingState.bookmarks.filter((id) =>
     CHAPTERS.some((c) => c.id === id)
   ).length;
@@ -72,6 +78,7 @@ export function LibraryView({
     { id: 'liutao', label: `六韜（${liutaoCount}）` },
     { id: 'sunzi', label: `孫子兵法（${sunziCount}）` },
     { id: 'zhanguoce', label: `戰國策・韓非子（${zhanguoceCount}）` },
+    { id: 'xiuxin', label: `道德經・曾國藩（${xiuxinCount}）` },
     { id: 'thirtysix', label: `三十六計（${THIRTY_SIX_CARDS.length} 計）` },
     { id: 'saved', label: `★ 已收藏（${savedCount}）` },
   ];

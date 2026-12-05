@@ -43,6 +43,16 @@ const BOOK_SHELF_ITEMS = [
     image: 'images/yanliben-bunian.jpg',
   },
   {
+    id: 'xiuxin',
+    route: '#/book/xiuxin',
+    title: '《道德經・曾國藩》',
+    subtitle: '修心定力・逆境格局',
+    countLabel: '4 篇修心精讀',
+    seal: '修心',
+    desc: '上善若水、知止不殆、結硬寨打呆仗、花未全開月未圓——兼具鋒芒與厚德定力。',
+    image: 'images/mayuan-water.jpg',
+  },
+  {
     id: 'thirtysix',
     route: '#/book/thirtysix',
     title: '《三十六計》',
@@ -82,7 +92,7 @@ export function HomeLobby({
         onNavigate={onNavigate}
       />
 
-      {/* Five Classics Bookshelf At-a-Glance */}
+      {/* Six Classics Bookshelf At-a-Glance (3x2 Desktop, 2x3 Fold) */}
       <section
         id="bookshelf-section"
         className="lobby-section"
@@ -91,10 +101,10 @@ export function HomeLobby({
         <div className="section-head">
           <div>
             <div className="section-kicker">
-              FIVE CLASSICS · 全站藏書一眼覽
+              SIX CLASSICS · 全站藏書一眼覽
             </div>
             <h2 id="bookshelf-heading" className="section-title">
-              五部古典策略書架
+              六部古典策略與修心書架
             </h2>
           </div>
           <div className="lobby-head-right">

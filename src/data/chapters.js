@@ -1,6 +1,7 @@
 import { SUNZI_CHAPTERS } from './sunziChapters';
 import { PERSUASION_CHAPTERS } from './persuasionChapters';
 import { ADVANCED_CHAPTERS } from './advancedChapters';
+import { CULTIVATION_CHAPTERS } from './cultivationChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
 import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
 import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
@@ -28,6 +29,12 @@ export const DAILY_SLIPS = [
     note: '今日待人接物，不妨多留三分傾聽的空白。',
   },
   {
+    id: 'ruoshui',
+    book: '《道德經・上善若水》',
+    quote: '水善利萬物而不爭，處眾人之所惡，故幾於道。',
+    note: '不與人爭一時鋒芒，主動承擔底層實事，反而百川歸海。',
+  },
+  {
     id: 'wenshi',
     book: '《六韜・文師》',
     quote: '同天下之利者，則得天下。',
@@ -38,6 +45,12 @@ export const DAILY_SLIPS = [
     book: '《孫子兵法・始計》',
     quote: '多算勝，少算不勝，而況於無算乎！',
     note: '重大抉擇前先算清底線與籌碼，勝過盲目衝鋒。',
+  },
+  {
+    id: 'yingzhai',
+    book: '《曾國藩家書・結硬寨》',
+    quote: '打仗不慌不忙，先求穩當，次求變化。',
+    note: '不迷信花巧捷徑，把今日最基本的一步做到極致穩妥。',
   },
   {
     id: 'zouji',
@@ -52,6 +65,12 @@ export const DAILY_SLIPS = [
     note: '趁關係或專案的裂痕還只有一毫米時，主動溫柔修補最省力。',
   },
   {
+    id: 'zhizhi',
+    book: '《道德經・知止不殆》',
+    quote: '知足不辱，知止不殆，可以長久。',
+    note: '在順風處懂得見好就收、守住身心邊界，方能走得最遠。',
+  },
+  {
     id: 'fanying',
     book: '《鬼谷子・反應》',
     quote: '欲聞其聲，反默；欲張，反瞼。',
@@ -62,6 +81,12 @@ export const DAILY_SLIPS = [
     book: '《戰國策・觸龍說趙太后》',
     quote: '父母之愛子，則為之計深遠。',
     note: '對方情緒緊繃時先暖場破冰，再從他最在乎的長遠未來切入。',
+  },
+  {
+    id: 'huakai',
+    book: '《曾國藩家書・花未全開》',
+    quote: '花未全開月未圓，半山微醉盡餘歡。',
+    note: '順境留三分餘地不求滿，逆境憑一字「挺」沉住氣熬過去。',
   },
   {
     id: 'juepian',
@@ -990,34 +1015,37 @@ const RAW_CHAPTERS = [
   ...PERSUASION_CHAPTERS,
 ];
 
-export const CHAPTERS = RAW_CHAPTERS.map((ch) => {
-  const extra = FOUR_REALMS_MAP[ch.id];
-  if (!extra) return ch;
-  const pills =
-    FAMILY_FEATURED_IDS.has(ch.id) && !ch.pills.includes('家庭親子')
-      ? [...ch.pills, '家庭親子']
-      : ch.pills;
+export const CHAPTERS = [
+  ...RAW_CHAPTERS.map((ch) => {
+    const extra = FOUR_REALMS_MAP[ch.id];
+    if (!extra) return ch;
+    const pills =
+      FAMILY_FEATURED_IDS.has(ch.id) && !ch.pills.includes('家庭親子')
+        ? [...ch.pills, '家庭親子']
+        : ch.pills;
 
-  return {
-    ...ch,
-    pills,
-    scenarios: {
-      career: {
-        ...ch.scenarios.career,
-        label: '職場與領導',
-        leadershipTip: extra.leadershipTip,
+    return {
+      ...ch,
+      pills,
+      scenarios: {
+        career: {
+          ...ch.scenarios.career,
+          label: '職場與領導',
+          leadershipTip: extra.leadershipTip,
+        },
+        love: {
+          ...ch.scenarios.love,
+          label: '感情經營',
+        },
+        friendship: {
+          ...ch.scenarios.friendship,
+          label: '交友與修心',
+          innerCalmTip: extra.innerCalmTip,
+        },
+        family: extra.family,
       },
-      love: {
-        ...ch.scenarios.love,
-        label: '感情經營',
-      },
-      friendship: {
-        ...ch.scenarios.friendship,
-        label: '交友與修心',
-        innerCalmTip: extra.innerCalmTip,
-      },
-      family: extra.family,
-    },
-  };
-});
+    };
+  }),
+  ...CULTIVATION_CHAPTERS,
+];
 

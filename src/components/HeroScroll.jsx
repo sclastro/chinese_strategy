@@ -61,7 +61,7 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                   }}
                 />
               </span>
-              》、《孫子兵法》與《戰國策・韓非子》經典說服案例，佐以傳世名畫與華夏古蹟視野，化作優雅白話、實戰對話與現代心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
+              》、《孫子兵法》、《戰國策・韓非子》與《道德經・曾國藩家書》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話、四境實戰對話與現代心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                 onNavigate('#/library');
               }}
             >
-              進入典籍書閣（五部經典）→
+              進入典籍書閣（六部經典）→
             </a>
             <a
               href="#/rx"
