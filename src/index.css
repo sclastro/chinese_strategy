@@ -3949,3 +3949,72 @@ button {
     border-top: 1px dashed rgba(45, 97, 89, 0.16);
   }
 }
+
+/* ==========================================================================
+   Scholarly Quote Provenance Box inside Original Quote Frame
+   ========================================================================== */
+.quote-sources-box {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(45, 97, 89, 0.25);
+}
+
+.quote-source-single {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--celadon-deep);
+  letter-spacing: 0.04em;
+}
+
+.quote-sources-heading {
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.quote-sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.quote-source-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.quote-source-excerpt {
+  color: var(--ink-secondary);
+}
+
+.quote-source-ref {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--celadon-deep);
+  margin-left: auto;
+}
+
+@media (max-width: 680px) {
+  .quote-source-item {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .quote-source-ref {
+    margin-left: 0;
+  }
+}

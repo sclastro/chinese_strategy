@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { CHAPTERS } from '../data/chapters';
+import { QUOTE_SOURCES } from '../data/quoteSources';
 import { InlineSpeakerButton, SpeakerIcon } from './SpeakerButton';
 import { AudioBriefingPlayer } from './AudioBriefingPlayer';
 import { assetUrl } from '../utils/assetUrl';
@@ -297,6 +298,35 @@ export function ArticleView({
                   );
                 })}
               </p>
+
+              {(() => {
+                const sources = chapter.quoteSources || QUOTE_SOURCES[chapter.id];
+                if (!sources || sources.length === 0) return null;
+                if (sources.length === 1 && !sources[0].excerpt) {
+                  return (
+                    <div className="quote-sources-box" id="quote-sources-box">
+                      <p className="quote-source-single">
+                        ── 出自{sources[0].source}
+                      </p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="quote-sources-box" id="quote-sources-box">
+                    <div className="quote-sources-heading">原典出處明細</div>
+                    <ul className="quote-sources-list">
+                      {sources.map((item, sIdx) => (
+                        <li key={sIdx} className="quote-source-item">
+                          {item.excerpt && (
+                            <span className="quote-source-excerpt">{item.excerpt}</span>
+                          )}
+                          <span className="quote-source-ref">── {item.source}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
 
             {activeG ? (
