@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { THIRTY_SIX_CARDS, THIRTY_SIX_CATEGORIES } from '../data/thirtySix';
 import { SpeakerIcon } from './SpeakerButton';
 
-export function ThirtySixView({ speakingId, onSpeak, onNavigate }) {
+export function ThirtySixView({ embedded = false, speakingId, onSpeak, onNavigate }) {
   const [category, setCategory] = useState('全部錦囊');
   const [query, setQuery] = useState('');
 
@@ -25,66 +25,81 @@ export function ThirtySixView({ speakingId, onSpeak, onNavigate }) {
     onNavigate(route);
   };
 
+  const controlsBlock = (
+    <div className="glossary-controls">
+      <div className="search-row" style={{ marginBottom: 0, flex: '1 1 250px' }}>
+        <input
+          type="text"
+          id="thirtysix-search"
+          className="search-input"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜尋計名或情境：如「止損」「曖昧」「脫殼」「談判」…"
+          aria-label="搜尋三十六計速查卡"
+        />
+        {query && (
+          <button
+            type="button"
+            className="search-clear"
+            onClick={() => setQuery('')}
+            aria-label="清除搜尋"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      <div className="pill-wrap">
+        {THIRTY_SIX_CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            className={`pill-btn ${category === cat ? 'active' : ''}`}
+            onClick={() => setCategory(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    <section className="subpage-wrap fade-up" aria-labelledby="thirtysix-heading">
-      <div className="article-topbar">
-        <a href="#/" className="back-btn" onClick={(e) => handleLink(e, '#/')}>
-          ← 返回典籍書閣
-        </a>
-        <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-          精選 {THIRTY_SIX_CARDS.length} 計 · 一分鐘情境速查卡
-        </span>
-      </div>
-
-      <div className="ornate-frame ornate-corners glossary-hero">
-        <div className="eyebrow" style={{ marginBottom: '10px' }}>
-          <span className="eyebrow-line" />
-          <span>THIRTY-SIX STRATAGEMS · 錦囊速查館</span>
-        </div>
-        <h1 id="thirtysix-heading" className="article-title" style={{ marginBottom: '10px' }}>
-          《三十六計》精選十二計速查卡
-        </h1>
-        <p style={{ margin: '0 0 20px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '720px' }}>
-          化繁為簡，每計一分鐘讀懂核心精髓、現代正用與一眼識破反制法——附香港廣東話讀音與對應長篇策論連結，方便日常隨時翻查自保。
-        </p>
-
-        <div className="glossary-controls">
-          <div className="search-row" style={{ marginBottom: 0, flex: '1 1 250px' }}>
-            <input
-              type="text"
-              id="thirtysix-search"
-              className="search-input"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋計名或情境：如「止損」「曖昧」「脫殼」「談判」…"
-              aria-label="搜尋三十六計速查卡"
-            />
-            {query && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={() => setQuery('')}
-                aria-label="清除搜尋"
-              >
-                ×
-              </button>
-            )}
+    <section
+      className={embedded ? 'fade-up' : 'subpage-wrap fade-up'}
+      style={embedded ? { marginTop: '18px' } : undefined}
+      aria-labelledby={embedded ? undefined : 'thirtysix-heading'}
+    >
+      {!embedded ? (
+        <>
+          <div className="article-topbar">
+            <a href="#/library" className="back-btn" onClick={(e) => handleLink(e, '#/library')}>
+              ← 返回典籍書閣
+            </a>
+            <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+              精選 {THIRTY_SIX_CARDS.length} 計 · 一分鐘情境速查卡
+            </span>
           </div>
 
-          <div className="pill-wrap">
-            {THIRTY_SIX_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`pill-btn ${category === cat ? 'active' : ''}`}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="ornate-frame ornate-corners glossary-hero">
+            <div className="eyebrow" style={{ marginBottom: '10px' }}>
+              <span className="eyebrow-line" />
+              <span>THIRTY-SIX STRATAGEMS · 錦囊速查館</span>
+            </div>
+            <h1 id="thirtysix-heading" className="article-title" style={{ marginBottom: '10px' }}>
+              《三十六計》精選十二計速查卡
+            </h1>
+            <p style={{ margin: '0 0 20px', fontSize: '0.94rem', color: 'var(--ink-secondary)', maxWidth: '720px' }}>
+              化繁為簡，每計一分鐘讀懂核心精髓、現代正用與一眼識破反制法——附香港廣東話讀音與對應長篇策論連結，方便日常隨時翻查自保。
+            </p>
+            {controlsBlock}
           </div>
+        </>
+      ) : (
+        <div className="ornate-card" style={{ padding: '18px 20px' }}>
+          {controlsBlock}
         </div>
-      </div>
+      )}
 
       {filtered.length === 0 ? (
         <div

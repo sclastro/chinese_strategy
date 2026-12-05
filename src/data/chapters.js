@@ -2,12 +2,15 @@ import { SUNZI_CHAPTERS } from './sunziChapters';
 import { PERSUASION_CHAPTERS } from './persuasionChapters';
 import { ADVANCED_CHAPTERS } from './advancedChapters';
 import { CHAPTER_DIALOGUES } from './dialogues';
+import { FOUR_REALMS_PART1 } from './fourRealmsPart1';
+import { FOUR_REALMS_PART2 } from './fourRealmsPart2';
 
 export const ALL_PILLS = [
   '全部錦囊',
   '向上管理',
   '談判說服',
   '曖昧進退',
+  '家庭親子',
   '識人避坑',
   '優雅拒絕',
   '個人格局',
@@ -960,7 +963,25 @@ const LIUTAO_BASE = ENRICHED_BASE.filter((c) => c.bookId === 'liutao');
 const GUIGUZI_ADV = ADVANCED_CHAPTERS.filter((c) => c.bookId === 'guiguzi');
 const LIUTAO_ADV = ADVANCED_CHAPTERS.filter((c) => c.bookId === 'liutao');
 
-export const CHAPTERS = [
+const FOUR_REALMS_MAP = {
+  ...FOUR_REALMS_PART1,
+  ...FOUR_REALMS_PART2,
+};
+
+const FAMILY_FEATURED_IDS = new Set([
+  'chulong',
+  'zouji',
+  'dixi',
+  'shuonan',
+  'wenfa',
+  'neijian',
+  'liushou',
+  'linzhan',
+  'baihe',
+  'chuaimo',
+]);
+
+const RAW_CHAPTERS = [
   ...GUIGUZI_BASE,
   ...GUIGUZI_ADV,
   ...LIUTAO_BASE,
@@ -968,4 +989,35 @@ export const CHAPTERS = [
   ...SUNZI_CHAPTERS,
   ...PERSUASION_CHAPTERS,
 ];
+
+export const CHAPTERS = RAW_CHAPTERS.map((ch) => {
+  const extra = FOUR_REALMS_MAP[ch.id];
+  if (!extra) return ch;
+  const pills =
+    FAMILY_FEATURED_IDS.has(ch.id) && !ch.pills.includes('家庭親子')
+      ? [...ch.pills, '家庭親子']
+      : ch.pills;
+
+  return {
+    ...ch,
+    pills,
+    scenarios: {
+      career: {
+        ...ch.scenarios.career,
+        label: '職場與領導',
+        leadershipTip: extra.leadershipTip,
+      },
+      love: {
+        ...ch.scenarios.love,
+        label: '感情經營',
+      },
+      friendship: {
+        ...ch.scenarios.friendship,
+        label: '交友與修心',
+        innerCalmTip: extra.innerCalmTip,
+      },
+      family: extra.family,
+    },
+  };
+});
 

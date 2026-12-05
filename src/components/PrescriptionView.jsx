@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { PRESCRIPTIONS, RX_CATEGORIES } from '../data/prescriptions';
 import { CHAPTERS } from '../data/chapters';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { ToolkitTabs } from './ToolkitTabs';
 
 export function PrescriptionView({ onNavigate }) {
   const [category, setCategory] = useState('全部處方');
@@ -53,12 +54,14 @@ export function PrescriptionView({ onNavigate }) {
     <section className="subpage-wrap fade-up" aria-labelledby="rx-heading">
       <div className="article-topbar">
         <a href="#/" className="back-btn" onClick={(e) => handleLink(e, '#/')}>
-          ← 返回典籍書閣
+          ← 返回首頁總覽
         </a>
         <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-          12 帖都市解憂處方 · 一鍵配對主策與輔策
+          實戰解憂 · {PRESCRIPTIONS.length} 帖都市處方一鍵配策
         </span>
       </div>
+
+      <ToolkitTabs activeTab="rx" onNavigate={onNavigate} />
 
       <div className="ornate-frame ornate-corners glossary-hero">
         <div className="eyebrow" style={{ marginBottom: '10px' }}>
@@ -76,7 +79,7 @@ export function PrescriptionView({ onNavigate }) {
             maxWidth: '720px',
           }}
         >
-          挑選最貼近你此刻處境的職場、感情或交友難題，即刻開出一帖「主策 1 篇 ＋ 輔策 1 篇 ＋ 即用高情商金句」，不必翻遍全書亦能從容破局。
+          挑選最貼近你此刻處境的職場、感情、家庭親子或交友難題，即刻開出一帖「主策 1 篇 ＋ 輔策 1 篇 ＋ 即用高情商金句」，不必翻遍全書亦能從容破局。
         </p>
 
         <div className="pill-wrap" role="tablist" aria-label="處方分類">

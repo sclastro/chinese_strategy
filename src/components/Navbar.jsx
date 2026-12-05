@@ -7,7 +7,6 @@ const FONT_SIZE_LABELS = {
 
 export function Navbar({
   page,
-  activeSection,
   fontSize,
   onDecreaseFont,
   onResetFont,
@@ -83,32 +82,31 @@ export function Navbar({
         <nav className="nav-links" aria-label="主導覽列">
           <a
             href="#/"
-            id="nav-all"
-            className={`nav-btn ${
-              (page === 'home' && activeSection !== 'heritage') ||
-              page === 'article'
-                ? 'active'
-                : ''
-            }`}
+            id="nav-home"
+            className={`nav-btn ${page === 'home' ? 'active' : ''}`}
             onClick={(e) => handleLink(e, '#/')}
+          >
+            首頁總覽
+          </a>
+          <a
+            href="#/library"
+            id="nav-library"
+            className={`nav-btn ${
+              page === 'library' || page === 'article' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/library')}
           >
             典籍書閣
           </a>
           <a
-            href="#/36"
-            id="nav-36"
-            className={`nav-btn ${page === 'thirtysix' ? 'active' : ''}`}
-            onClick={(e) => handleLink(e, '#/36')}
+            href="#/rx"
+            id="nav-toolkit"
+            className={`nav-btn ${
+              page === 'rx' || page === 'quiz' ? 'active' : ''
+            }`}
+            onClick={(e) => handleLink(e, '#/rx')}
           >
-            三十六計
-          </a>
-          <a
-            href="#/quiz"
-            id="nav-quiz"
-            className={`nav-btn ${page === 'quiz' ? 'active' : ''}`}
-            onClick={(e) => handleLink(e, '#/quiz')}
-          >
-            策略自測
+            實戰解憂
           </a>
           <a
             href="#/glossary"
@@ -121,9 +119,7 @@ export function Navbar({
           <a
             href="#/heritage"
             id="nav-heritage"
-            className={`nav-btn ${
-              page === 'home' && activeSection === 'heritage' ? 'active' : ''
-            }`}
+            className={`nav-btn ${page === 'heritage' ? 'active' : ''}`}
             onClick={(e) => handleLink(e, '#/heritage')}
           >
             古蹟畫卷

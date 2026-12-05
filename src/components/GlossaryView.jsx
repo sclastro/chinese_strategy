@@ -129,7 +129,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     <section className="subpage-wrap fade-up" aria-labelledby="glossary-heading">
       <div className="article-topbar">
         <a href="#/" className="back-btn" onClick={(e) => handleLink(e, '#/')}>
-          ← 返回典籍書閣
+          ← 返回首頁總覽
         </a>
         <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
           共收錄 {allEntries.length} 組古籍難字・香港粵語正音

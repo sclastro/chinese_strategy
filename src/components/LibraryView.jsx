@@ -1,0 +1,274 @@
+import { ALL_PILLS, CHAPTERS } from '../data/chapters';
+import { THIRTY_SIX_CARDS } from '../data/thirtySix';
+import { ChapterCard } from './ChapterCard';
+import { ThirtySixView } from './ThirtySixView';
+
+const BOOK_META = {
+  all: {
+    kicker: 'UNIFIED LIBRARY · 典籍書閣總覽',
+    title: '全部古典精讀策論',
+    desc: '彙集《鬼谷子》、《六韜》、《孫子兵法》與《戰國策・韓非子》共 22 篇完整長篇策論；點選上方書籤即可切換單部典籍或《三十六計》速查卡。',
+  },
+  guiguzi: {
+    kicker: 'GUIGUZI · 戰國縱橫家鼻祖',
+    title: '《鬼谷子》精讀專卷',
+    desc: '專注溝通進退、靜默察心、深層信任、危機修補（抵巇）與兩難決斷（決篇）。',
+  },
+  liutao: {
+    kicker: 'LIU TAO · 姜太公治世兵法',
+    title: '《六韜》精讀專卷',
+    desc: '涵蓋價值吸引、識人底線、辨偽防損、厚積薄發、柔道化局、五材十過與複雜叢林自保。',
+  },
+  sunzi: {
+    kicker: 'SUN TZU · 兵學聖典',
+    title: '《孫子兵法》精讀專卷',
+    desc: '聚焦先勝後戰、不戰而屈人、掌握主動權與高壓定力的經典決策框架。',
+  },
+  zhanguoce: {
+    kicker: 'HISTORICAL PERSUASION · 歷史說服現場',
+    title: '《戰國策・韓非子》說服案例專欄',
+    desc: '以真實歷史小劇場拆解委婉納諫、柔情破冰、遠見布局與避開尊嚴逆鱗的溝通精髓。',
+  },
+  thirtysix: {
+    kicker: 'THIRTY-SIX STRATAGEMS · 錦囊速查專卷',
+    title: '《三十六計》精選十二計速查卡',
+    desc: '一分鐘讀懂每計精髓、現代正用與一眼識破反制法，附香港廣東話讀音與對應長篇連結。',
+  },
+  saved: {
+    kicker: 'MY BOOKMARKS · 私人藏書閣',
+    title: '★ 我的收藏策論',
+    desc: '僅儲存於你的瀏覽器本機；點擊任何策論卡片右上角「☆」即可隨時增刪收藏。',
+  },
+};
+
+export function LibraryView({
+  bookFilter,
+  pillFilter,
+  searchQuery,
+  readingState,
+  speakingId,
+  onSelectBook,
+  onSelectPill,
+  onSearchChange,
+  onResetFilters,
+  onToggleBookmark,
+  onSpeak,
+  onNavigate,
+}) {
+  const guiguziCount = CHAPTERS.filter((c) => c.bookId === 'guiguzi').length;
+  const liutaoCount = CHAPTERS.filter((c) => c.bookId === 'liutao').length;
+  const sunziCount = CHAPTERS.filter((c) => c.bookId === 'sunzi').length;
+  const zhanguoceCount = CHAPTERS.filter((c) => c.bookId === 'zhanguoce').length;
+  const savedCount = readingState.bookmarks.filter((id) =>
+    CHAPTERS.some((c) => c.id === id)
+  ).length;
+  const readCount = readingState.readIds.filter((id) =>
+    CHAPTERS.some((c) => c.id === id)
+  ).length;
+
+  const bookTabs = [
+    { id: 'all', label: `全部長篇（${CHAPTERS.length}）` },
+    { id: 'guiguzi', label: `鬼谷子（${guiguziCount}）` },
+    { id: 'liutao', label: `六韜（${liutaoCount}）` },
+    { id: 'sunzi', label: `孫子兵法（${sunziCount}）` },
+    { id: 'zhanguoce', label: `戰國策・韓非子（${zhanguoceCount}）` },
+    { id: 'thirtysix', label: `三十六計（${THIRTY_SIX_CARDS.length} 計）` },
+    { id: 'saved', label: `★ 已收藏（${savedCount}）` },
+  ];
+
+  const meta = BOOK_META[bookFilter] || BOOK_META.all;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredChapters = CHAPTERS.filter((ch) => {
+    const matchBook =
+      bookFilter === 'all'
+        ? true
+        : bookFilter === 'saved'
+          ? readingState.bookmarks.includes(ch.id)
+          : ch.bookId === bookFilter;
+    const matchPill =
+      pillFilter === '全部錦囊' || ch.pills.includes(pillFilter);
+    if (!matchBook || !matchPill) return false;
+    if (!q) return true;
+    const haystack = [
+      ch.book,
+      ch.title,
+      ch.tagline,
+      ch.hook,
+      ch.translation,
+      ...ch.pills,
+      ch.scenarios.career.headline,
+      ch.scenarios.career.body,
+      ch.scenarios.career.dialogue?.better || '',
+      ch.scenarios.love.headline,
+      ch.scenarios.love.body,
+      ch.scenarios.love.dialogue?.better || '',
+      ch.scenarios.friendship.headline,
+      ch.scenarios.friendship.body,
+      ch.scenarios.friendship.dialogue?.better || '',
+      ch.scenarios.family?.headline || '',
+      ch.scenarios.family?.body || '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+
+  const handleLink = (e, route) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(route);
+  };
+
+  return (
+    <section
+      id="library-section"
+      className="subpage-wrap fade-up"
+      aria-labelledby="library-heading"
+    >
+      <div className="article-topbar">
+        <a href="#/" className="back-btn" onClick={(e) => handleLink(e, '#/')}>
+          ← 返回首頁總覽
+        </a>
+        <div className="progress-pill" id="reading-progress-pill">
+          <span>已讀進度</span>
+          <strong>
+            {readCount} / {CHAPTERS.length} 篇
+          </strong>
+        </div>
+      </div>
+
+      {/* Prominent Top Book Selector Card — All 5 Classics Unified */}
+      <div className="ornate-frame ornate-corners library-header-card">
+        <div className="eyebrow" style={{ marginBottom: '10px' }}>
+          <span className="eyebrow-line" />
+          <span>{meta.kicker}</span>
+        </div>
+        <h1 id="library-heading" className="article-title" style={{ marginBottom: '8px' }}>
+          {meta.title}
+        </h1>
+        <p className="library-header-desc">{meta.desc}</p>
+
+        <div className="library-book-strip" role="tablist" aria-label="切換典籍專卷">
+          {bookTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              id={`book-tab-${tab.id}`}
+              role="tab"
+              aria-selected={bookFilter === tab.id}
+              className={`library-book-pill ${bookFilter === tab.id ? 'active' : ''}`}
+              onClick={() => onSelectBook(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search & Situation Pills (shown for long-form classics) */}
+        {bookFilter !== 'thirtysix' && (
+          <div className="library-filter-zone">
+            <div className="search-row" style={{ marginBottom: '12px' }}>
+              <input
+                type="text"
+                id="strategy-search"
+                className="search-input"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="搜尋關鍵詞：如「轉工」「逆鱗」「破冰」「曖昧」「上司」「三窟」…"
+                aria-label="搜尋策略篇章"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  onClick={() => onSearchChange('')}
+                  aria-label="清除搜尋"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            <div className="pill-wrap" aria-label="按情境篩選">
+              {ALL_PILLS.map((pill) => (
+                <button
+                  key={pill}
+                  type="button"
+                  className={`pill-btn ${pillFilter === pill ? 'active' : ''}`}
+                  onClick={() => onSelectPill(pill)}
+                >
+                  {pill}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Unified Content Area: Either Thirty-Six Stratagems OR Chapter Grid */}
+      {bookFilter === 'thirtysix' ? (
+        <ThirtySixView
+          embedded
+          speakingId={speakingId}
+          onSpeak={onSpeak}
+          onNavigate={onNavigate}
+        />
+      ) : filteredChapters.length === 0 ? (
+        <div
+          className="ornate-card"
+          style={{
+            padding: '44px',
+            textAlign: 'center',
+            color: 'var(--ink-muted)',
+            marginTop: '20px',
+          }}
+        >
+          <p style={{ margin: '0 0 16px' }}>
+            {bookFilter === 'saved'
+              ? '你尚未收藏任何策論，點選卡片右上角「☆」即可加入書籤。'
+              : `找不到符合「${searchQuery || pillFilter}」的策論。`}
+          </p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onResetFilters}
+          >
+            重設篩選並顯示全部 {CHAPTERS.length} 篇
+          </button>
+        </div>
+      ) : (
+        <div style={{ marginTop: '22px' }}>
+          <div className="library-result-meta">
+            <span>共顯示 {filteredChapters.length} 篇策論</span>
+            {pillFilter !== '全部錦囊' && (
+              <button
+                type="button"
+                className="back-btn"
+                onClick={() => onSelectPill('全部錦囊')}
+              >
+                清除情境「{pillFilter}」×
+              </button>
+            )}
+          </div>
+          <div className="chapter-grid">
+            {filteredChapters.map((chapter) => (
+              <ChapterCard
+                key={chapter.id}
+                chapter={chapter}
+                speakingId={speakingId}
+                isBookmarked={readingState.bookmarks.includes(chapter.id)}
+                isRead={readingState.readIds.includes(chapter.id)}
+                onToggleBookmark={onToggleBookmark}
+                onSpeak={onSpeak}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

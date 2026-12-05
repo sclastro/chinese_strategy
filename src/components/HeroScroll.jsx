@@ -2,14 +2,6 @@ import { InlineSpeakerButton } from './SpeakerButton';
 import { assetUrl } from '../utils/assetUrl';
 
 export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
-  const handleChapterLink = (e, chapterId) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-      return;
-    }
-    e.preventDefault();
-    onNavigate(`#/chapter/${chapterId}`);
-  };
-
   return (
     <section className="hero-section">
       <div className="ornate-frame ornate-corners hero-scroll">
@@ -75,20 +67,28 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
 
           <div className="hero-actions">
             <a
-              href="#/chapter/baihe"
-              id="hero-cta-baihe"
+              href="#/library"
+              id="hero-cta-library"
               className="btn-primary"
-              onClick={(e) => handleChapterLink(e, 'baihe')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('#/library');
+              }}
             >
-              先讀《鬼谷子・捭闔》 →
+              進入典籍書閣（五部經典）→
             </a>
             <a
-              href="#/chapter/zouji"
-              id="hero-cta-zouji"
+              href="#/rx"
+              id="hero-cta-rx"
               className="btn-secondary"
-              onClick={(e) => handleChapterLink(e, 'zouji')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('#/rx');
+              }}
             >
-              新篇《戰國策・鄒忌諷諫》
+              有煩惱？痛點即刻開方
             </a>
           </div>
         </div>

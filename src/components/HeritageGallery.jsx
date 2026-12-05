@@ -136,21 +136,34 @@ export function HeritageGallery({ onNavigate }) {
   return (
     <section
       id="heritage-gallery"
-      className="scroll-anchor"
+      className="subpage-wrap fade-up"
       aria-labelledby="heritage-heading"
     >
-      <div className="gold-divider">
-        <span className="gold-divider-diamond" />
+      <div className="article-topbar">
+        <a
+          href="#/"
+          className="back-btn"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onNavigate('#/');
+          }}
+        >
+          ← 返回首頁總覽
+        </a>
+        <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+          共 {HERITAGE_GALLERY.length} 大傳世名畫與華夏古蹟典藏
+        </span>
       </div>
 
-      <div className="section-head">
+      <div className="section-head" style={{ marginBottom: '18px' }}>
         <div>
           <div className="section-kicker">
-            HERITAGE &amp; MUSEUM ARCHIVE · 古蹟與傳世畫卷
+            HERITAGE &amp; MUSEUM ARCHIVE · 古蹟與傳世畫卷展廳
           </div>
-          <h2 id="heritage-heading" className="section-title">
+          <h1 id="heritage-heading" className="article-title" style={{ marginTop: '4px' }}>
             歷史現場與典籍淵源長廊
-          </h2>
+          </h1>
         </div>
         <span className="section-hint">
           依朝代脈絡瀏覽，點選名畫或古蹟可放大細賞並直達對應策論

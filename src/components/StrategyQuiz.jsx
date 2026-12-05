@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QUIZ_QUESTIONS, STRATEGY_ARCHETYPES } from '../data/quiz';
 import { CHAPTERS } from '../data/chapters';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { ToolkitTabs } from './ToolkitTabs';
 
 function computeArchetype(answers) {
   const tally = { taigong: 0, guiguzi: 0, sunzi: 0, soft: 0 };
@@ -79,7 +80,7 @@ export function StrategyQuiz({ onNavigate }) {
             className="back-btn"
             onClick={(e) => handleLink(e, '#/')}
           >
-            ← 返回典籍書閣
+            ← 返回首頁總覽
           </a>
           <button
             type="button"
@@ -89,6 +90,8 @@ export function StrategyQuiz({ onNavigate }) {
             重新測驗 ↻
           </button>
         </div>
+
+        <ToolkitTabs activeTab="quiz" onNavigate={onNavigate} />
 
         <div className="ornate-frame ornate-corners quiz-result-card">
           <div className="quiz-result-head">
@@ -216,12 +219,14 @@ export function StrategyQuiz({ onNavigate }) {
     <section className="subpage-wrap fade-up" aria-labelledby="quiz-heading">
       <div className="article-topbar">
         <a href="#/" className="back-btn" onClick={(e) => handleLink(e, '#/')}>
-          ← 返回典籍書閣
+          ← 返回首頁總覽
         </a>
         <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
           第 {step + 1} 題 ／ 共 {total} 題
         </span>
       </div>
+
+      <ToolkitTabs activeTab="quiz" onNavigate={onNavigate} />
 
       <div className="ornate-frame ornate-corners quiz-card">
         <div className="eyebrow" style={{ marginBottom: '10px' }}>

@@ -68,10 +68,10 @@ export function ArticleView({
       {/* Top Breadcrumb & Quick Chapter Bar */}
       <div className="article-topbar">
         <a
-          href="#/"
+          href="#/library"
           id="btn-back-home"
           className="back-btn"
-          onClick={(e) => handleLink(e, '#/')}
+          onClick={(e) => handleLink(e, '#/library')}
         >
           ← 返回典籍書閣（{CHAPTERS.length} 篇總覽）
         </a>
@@ -398,7 +398,7 @@ export function ArticleView({
         </section>
       )}
 
-      {/* Interactive 3-Scenario Tactical Application */}
+      {/* Interactive 4-Realm Tactical Application */}
       <section className="ornate-card ornate-corners scenario-panel">
         <div className="scenario-head">
           <div>
@@ -406,24 +406,28 @@ export function ArticleView({
               三、當代情境實踐
             </div>
             <h2 className="section-title" style={{ fontSize: '1.48rem' }}>
-              一理通三境：現代應用拆解
+              一理通四境：現代應用拆解
             </h2>
           </div>
 
           <div className="scenario-tabs" role="tablist" aria-label="實戰場景切換">
-            {['career', 'love', 'friendship'].map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                id={`tab-scenario-${key}`}
-                aria-selected={scenario === key}
-                className={`scenario-tab ${scenario === key ? 'active' : ''}`}
-                onClick={() => setScenario(key)}
-              >
-                {chapter.scenarios[key].label}
-              </button>
-            ))}
+            {['career', 'love', 'friendship', 'family'].map((key) => {
+              const tabItem = chapter.scenarios[key];
+              if (!tabItem) return null;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  id={`tab-scenario-${key}`}
+                  aria-selected={scenario === key}
+                  className={`scenario-tab ${scenario === key ? 'active' : ''}`}
+                  onClick={() => setScenario(key)}
+                >
+                  {tabItem.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -431,6 +435,26 @@ export function ArticleView({
           <div className="scenario-tag">{sc.tag}</div>
           <h3 className="scenario-headline">{sc.headline}</h3>
           <p className="scenario-text">{sc.body}</p>
+
+          {sc.leadershipTip && (
+            <div className="realm-extra-box realm-extra-leadership">
+              <span className="seal-solid realm-extra-seal">帶隊</span>
+              <div>
+                <div className="realm-extra-title">主管與團隊領導視角</div>
+                <p className="realm-extra-text">{sc.leadershipTip}</p>
+              </div>
+            </div>
+          )}
+
+          {sc.innerCalmTip && (
+            <div className="realm-extra-box realm-extra-calm">
+              <span className="seal-outline realm-extra-seal">修心</span>
+              <div>
+                <div className="realm-extra-title">自我修持與情緒定力</div>
+                <p className="realm-extra-text">{sc.innerCalmTip}</p>
+              </div>
+            </div>
+          )}
 
           {sc.dialogue && (
             <div className="dialogue-compare-grid" aria-label="實戰對話對照">
