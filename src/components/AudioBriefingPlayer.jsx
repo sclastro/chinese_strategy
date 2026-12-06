@@ -2,6 +2,11 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { AUDIO_BRIEFINGS } from '../data/audioBriefings';
 import { assetUrl } from '../utils/assetUrl';
 import {
+  AUDIO_SPEED_OPTIONS,
+  getSavedPlaybackRate,
+  savePlaybackRate,
+} from '../utils/audioPlaybackPrefs';
+import {
   onStopCantoneseAudio,
   stopCantoneseAudio,
 } from '../utils/cantoneseAudio';
@@ -14,8 +19,6 @@ function formatTime(sec) {
   return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
 }
 
-const RATES = [1, 1.25, 1.5];
-
 export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
   const briefing = AUDIO_BRIEFINGS[chapterId];
   const audioRef = useRef(null);
@@ -23,7 +26,7 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [rateIdx, setRateIdx] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(() => getSavedPlaybackRate());
   const [showTranscript, setShowTranscript] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -42,6 +45,14 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
 
   useEffect(() => {
     const audio = audioRef.current;
+    if (audio) {
+      audio.playbackRate = playbackRate;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+    }
+  }, [playbackRate, chapterId]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
     return () => {
       if (audio) {
         audio.pause();
@@ -53,7 +64,6 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
   if (!briefing) return null;
 
   const audioSrc = assetUrl(`audio/${briefing.audioId}.mp3`);
-  const playbackRate = RATES[rateIdx];
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   const handleTogglePlay = () => {
@@ -66,10 +76,11 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
       return;
     }
 
-    // Stop any short glossary/quote voiceover before playing the 30s briefing
+    // Stop any short glossary/quote voiceover before playing the 40s briefing
     stopCantoneseAudio(true);
     setHasError(false);
     audio.playbackRate = playbackRate;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
     audio
       .play()
       .then(() => {
@@ -90,11 +101,12 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
     }
   };
 
-  const handleCycleRate = () => {
-    const nextIdx = (rateIdx + 1) % RATES.length;
-    setRateIdx(nextIdx);
+  const handleSelectRate = (nextRate) => {
+    setPlaybackRate(nextRate);
+    savePlaybackRate(nextRate);
     if (audioRef.current) {
-      audioRef.current.playbackRate = RATES[nextIdx];
+      audioRef.current.playbackRate = nextRate;
+      if ('preservesPitch' in audioRef.current) audioRef.current.preservesPitch = true;
     }
   };
 
@@ -108,7 +120,10 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
         src={audioSrc}
         preload="metadata"
         onLoadedMetadata={(e) => {
-          const d = e.currentTarget.duration;
+          const el = e.currentTarget;
+          el.playbackRate = playbackRate;
+          if ('preservesPitch' in el) el.preservesPitch = true;
+          const d = el.duration;
           if (Number.isFinite(d) && d > 0) setDuration(d);
         }}
         onTimeUpdate={(e) => {
@@ -137,15 +152,6 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
         </div>
 
         <div className="briefing-top-actions">
-          <button
-            type="button"
-            id="btn-briefing-rate"
-            className="briefing-chip-btn"
-            onClick={handleCycleRate}
-            title="切換播放速度"
-          >
-            {playbackRate}×
-          </button>
           <button
             type="button"
             id="btn-briefing-transcript"
@@ -194,6 +200,24 @@ export function AudioBriefingPlayer({ chapterId, chapterTitle }) {
             <span>{formatTime(currentTime)}</span>
             <span>{duration > 0 ? formatTime(duration) : '約 0:40'}</span>
           </div>
+        </div>
+      </div>
+
+      <div className="audio-speed-bar briefing-speed-bar" role="group" aria-label="播放速度調整">
+        <span className="audio-speed-label">語速</span>
+        <div className="audio-speed-pills">
+          {AUDIO_SPEED_OPTIONS.map((opt) => (
+            <button
+              key={opt.rate}
+              type="button"
+              className={`audio-speed-pill ${playbackRate === opt.rate ? 'active' : ''}`}
+              onClick={() => handleSelectRate(opt.rate)}
+              aria-pressed={playbackRate === opt.rate}
+              title={`${opt.label}（${opt.desc}）`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
