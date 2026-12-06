@@ -4,6 +4,11 @@ import { THIRTY_SIX_CARDS } from '../data/thirtySix';
 import { AUDIO_BRIEFINGS } from '../data/audioBriefings';
 import { assetUrl } from '../utils/assetUrl';
 import {
+  AUDIO_SPEED_OPTIONS,
+  getSavedPlaybackRate,
+  savePlaybackRate,
+} from '../utils/audioPlaybackPrefs';
+import {
   onStopCantoneseAudio,
   stopCantoneseAudio,
 } from '../utils/cantoneseAudio';
@@ -151,13 +156,23 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
   const [expandedKeys, setExpandedKeys] = useState({});
   const [collapsedBooks, setCollapsedBooks] = useState({});
 
-  // Audio directory inline player state
+  // Audio directory inline player state (continuous playback + 6-level speed)
   const audioRef = useRef(null);
+  const cardRefs = useRef({});
   const [activeAudioId, setActiveAudioId] = useState(null);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
   const [openScriptId, setOpenScriptId] = useState(null);
+  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [playbackRate, setPlaybackRate] = useState(() => getSavedPlaybackRate());
+
+  const activeAudioIdRef = useRef(null);
+  const playlistRef = useRef([]);
+  const autoAdvanceRef = useRef(true);
+  const playbackRateRef = useRef(playbackRate);
+  const openScriptIdRef = useRef(null);
+  const playTrackRef = useRef(null);
 
   const allEntries = useMemo(() => buildGlossaryEntries(), []);
 
@@ -266,9 +281,25 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     return groups;
   }, [bookFilter, query]);
 
-  const totalFilteredAudio = useMemo(
-    () => groupedAudioChapters.reduce((acc, g) => acc + g.items.length, 0),
+  const flatAudioPlaylist = useMemo(
+    () => groupedAudioChapters.flatMap((g) => g.items),
     [groupedAudioChapters]
+  );
+
+  const totalFilteredAudio = flatAudioPlaylist.length;
+
+  // Sync refs inside effect so audio event listeners always see latest state without mutating refs during render
+  useEffect(() => {
+    activeAudioIdRef.current = activeAudioId;
+    playlistRef.current = flatAudioPlaylist;
+    autoAdvanceRef.current = autoAdvance;
+    playbackRateRef.current = playbackRate;
+    openScriptIdRef.current = openScriptId;
+  }, [activeAudioId, flatAudioPlaylist, autoAdvance, playbackRate, openScriptId]);
+
+  const activeTrackIndex = useMemo(
+    () => flatAudioPlaylist.findIndex((ch) => ch.id === activeAudioId),
+    [flatAudioPlaylist, activeAudioId]
   );
 
   const handleLink = (e, route) => {
@@ -301,40 +332,157 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     }
   };
 
-  const handleToggleDirectoryAudio = (chapterId) => {
+  const playDirectoryTrack = useCallback((chapterId, options = {}) => {
+    const { autoScroll = false, followScript = false } = options;
     const briefing = AUDIO_BRIEFINGS[chapterId];
     if (!briefing) return;
+
     let audio = audioRef.current;
     if (!audio) {
       audio = new Audio();
       audioRef.current = audio;
       audio.addEventListener('timeupdate', () => setAudioTime(audio.currentTime || 0));
       audio.addEventListener('loadedmetadata', () => {
+        audio.playbackRate = playbackRateRef.current;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
         if (Number.isFinite(audio.duration)) setAudioDuration(audio.duration);
       });
+      audio.addEventListener('playing', () => {
+        audio.playbackRate = playbackRateRef.current;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
+      });
       audio.addEventListener('ended', () => {
+        const list = playlistRef.current;
+        const currId = activeAudioIdRef.current;
+        const idx = list.findIndex((item) => item.id === currId);
+        if (autoAdvanceRef.current && idx >= 0 && idx + 1 < list.length) {
+          const nextChapter = list[idx + 1];
+          const wasScriptOpen = openScriptIdRef.current === currId;
+          playTrackRef.current?.(nextChapter.id, {
+            autoScroll: true,
+            followScript: wasScriptOpen,
+          });
+          return;
+        }
         setIsAudioPlaying(false);
         setAudioTime(0);
       });
     }
 
-    if (activeAudioId === chapterId) {
+    stopCantoneseAudio(true);
+    activeAudioIdRef.current = chapterId;
+    setActiveAudioId(chapterId);
+    setAudioTime(0);
+    setAudioDuration(0);
+    if (followScript) {
+      setOpenScriptId(chapterId);
+    }
+
+    audio.src = assetUrl(`audio/${briefing.audioId}.mp3`);
+    audio.playbackRate = playbackRateRef.current;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+
+    const chObj = CHAPTERS.find((c) => c.id === chapterId);
+    if ('mediaSession' in navigator && chObj) {
+      try {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: chObj.title,
+          artist: '華夏策略學 · 40秒香港粵語典雅導讀',
+          album: chObj.book,
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+          const list = playlistRef.current;
+          const i = list.findIndex((item) => item.id === activeAudioIdRef.current);
+          if (i > 0) playTrackRef.current?.(list[i - 1].id, { autoScroll: true });
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+          const list = playlistRef.current;
+          const i = list.findIndex((item) => item.id === activeAudioIdRef.current);
+          if (i >= 0 && i + 1 < list.length) {
+            playTrackRef.current?.(list[i + 1].id, { autoScroll: true });
+          }
+        });
+      } catch {
+        // Ignore MediaSession errors on unsupported browsers.
+      }
+    }
+
+    if (autoScroll && cardRefs.current[chapterId]) {
+      cardRefs.current[chapterId].scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }
+
+    audio
+      .play()
+      .then(() => {
+        audio.playbackRate = playbackRateRef.current;
+        setIsAudioPlaying(true);
+      })
+      .catch(() => setIsAudioPlaying(false));
+  }, []);
+
+  useEffect(() => {
+    playTrackRef.current = playDirectoryTrack;
+  }, [playDirectoryTrack]);
+
+  const handleToggleDirectoryAudio = (chapterId) => {
+    const audio = audioRef.current;
+    if (activeAudioId === chapterId && audio) {
       if (isAudioPlaying) {
         audio.pause();
         setIsAudioPlaying(false);
       } else {
         stopCantoneseAudio(true);
-        audio.play().then(() => setIsAudioPlaying(true)).catch(() => setIsAudioPlaying(false));
+        audio.playbackRate = playbackRateRef.current;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
+        audio
+          .play()
+          .then(() => setIsAudioPlaying(true))
+          .catch(() => setIsAudioPlaying(false));
       }
       return;
     }
+    playDirectoryTrack(chapterId);
+  };
 
-    stopCantoneseAudio(true);
-    setActiveAudioId(chapterId);
-    setAudioTime(0);
-    setAudioDuration(0);
-    audio.src = assetUrl(`audio/${briefing.audioId}.mp3`);
-    audio.play().then(() => setIsAudioPlaying(true)).catch(() => setIsAudioPlaying(false));
+  const handleSeekDirectoryAudio = (e) => {
+    const next = Number(e.target.value);
+    setAudioTime(next);
+    if (audioRef.current && Number.isFinite(next)) {
+      audioRef.current.currentTime = next;
+    }
+  };
+
+  const handleSelectDirectoryRate = (nextRate) => {
+    setPlaybackRate(nextRate);
+    playbackRateRef.current = nextRate;
+    savePlaybackRate(nextRate);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = nextRate;
+      if ('preservesPitch' in audioRef.current) audioRef.current.preservesPitch = true;
+    }
+  };
+
+  const handleSkipRelative = (delta) => {
+    if (flatAudioPlaylist.length === 0) return;
+    const targetIdx =
+      activeTrackIndex < 0 ? 0 : activeTrackIndex + delta;
+    if (targetIdx >= 0 && targetIdx < flatAudioPlaylist.length) {
+      const wasScriptOpen = openScriptId === activeAudioId;
+      playDirectoryTrack(flatAudioPlaylist[targetIdx].id, {
+        autoScroll: true,
+        followScript: wasScriptOpen,
+      });
+    }
+  };
+
+  const handleStartPlaylistFromTop = () => {
+    if (flatAudioPlaylist.length === 0) return;
+    setAutoAdvance(true);
+    autoAdvanceRef.current = true;
+    playDirectoryTrack(flatAudioPlaylist[0].id, { autoScroll: true });
   };
 
   const handleSwitchHubTab = (nextTab) => {
@@ -717,12 +865,84 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
       ) : (
         /* ================= TAB 2: 40s AUDIO BRIEFING DIRECTORY ================= */
         <>
-          <div className="glossary-status-bar">
+          <div className="glossary-status-bar audio-dir-status-bar">
             <span className="glossary-status-text">
               共收錄 <strong>{totalFilteredAudio}</strong> 篇 40 秒香港粵語典雅導讀
               {bookFilter !== 'all' && ` · ${BOOK_LABEL_MAP[bookFilter] || ''}`}
+              {activeTrackIndex >= 0 && ` · 第 ${activeTrackIndex + 1} / ${totalFilteredAudio} 篇`}
             </span>
           </div>
+
+          {totalFilteredAudio > 0 && (
+            <div className="ornate-card audio-dir-control-bar" id="audio-dir-control-bar">
+              <div className="audio-dir-playback-row">
+                <button
+                  type="button"
+                  id="btn-dir-autoplay-toggle"
+                  className={`briefing-chip-btn audio-dir-autoplay-btn ${autoAdvance ? 'active' : ''}`}
+                  onClick={() => setAutoAdvance((v) => !v)}
+                  aria-pressed={autoAdvance}
+                >
+                  <span>{autoAdvance ? '✓ 自動連播下一篇' : '○ 播畢即停（單篇）'}</span>
+                </button>
+
+                <div className="audio-dir-skip-group">
+                  {activeTrackIndex < 0 ? (
+                    <button
+                      type="button"
+                      id="btn-dir-play-all"
+                      className="briefing-chip-btn active"
+                      onClick={handleStartPlaylistFromTop}
+                    >
+                      ▶ 從頭連播
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        id="btn-dir-prev"
+                        className="briefing-chip-btn"
+                        disabled={activeTrackIndex <= 0}
+                        onClick={() => handleSkipRelative(-1)}
+                        aria-label="上一篇"
+                      >
+                        ← 上一篇
+                      </button>
+                      <button
+                        type="button"
+                        id="btn-dir-next"
+                        className="briefing-chip-btn"
+                        disabled={activeTrackIndex >= totalFilteredAudio - 1}
+                        onClick={() => handleSkipRelative(1)}
+                        aria-label="下一篇"
+                      >
+                        下一篇 →
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="audio-speed-bar" role="group" aria-label="40秒典雅聽書播放速度">
+                <span className="audio-speed-label">語速</span>
+                <div className="audio-speed-pills">
+                  {AUDIO_SPEED_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.rate}
+                      type="button"
+                      id={`btn-dir-rate-${String(opt.rate).replace('.', '_')}`}
+                      className={`audio-speed-pill ${playbackRate === opt.rate ? 'active' : ''}`}
+                      onClick={() => handleSelectDirectoryRate(opt.rate)}
+                      aria-pressed={playbackRate === opt.rate}
+                      title={`${opt.label}（${opt.desc}）`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {groupedAudioChapters.length === 0 ? (
             <div
@@ -756,6 +976,10 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
                       return (
                         <div
                           key={ch.id}
+                          ref={(el) => {
+                            cardRefs.current[ch.id] = el;
+                          }}
+                          data-audio-chapter={ch.id}
                           className={`ornate-card audio-dir-item ${isThis ? 'active' : ''}`}
                         >
                           <div className="audio-dir-main">
@@ -786,12 +1010,17 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
                               <p className="audio-dir-tagline">{ch.tagline}</p>
                               {isThis && (
                                 <div className="audio-dir-progress">
-                                  <div className="audio-dir-bar">
-                                    <div
-                                      className="audio-dir-bar-fill"
-                                      style={{ width: `${pct}%` }}
-                                    />
-                                  </div>
+                                  <input
+                                    type="range"
+                                    min={0}
+                                    max={audioDuration > 0 ? audioDuration : 40}
+                                    step={0.1}
+                                    value={audioTime}
+                                    onChange={handleSeekDirectoryAudio}
+                                    className="briefing-range audio-dir-range"
+                                    style={{ '--progress': `${pct}%` }}
+                                    aria-label={`${ch.title} 播放進度`}
+                                  />
                                   <span className="audio-dir-timer">
                                     {formatSec(audioTime)} / {audioDuration > 0 ? formatSec(audioDuration) : '0:40'}
                                   </span>
