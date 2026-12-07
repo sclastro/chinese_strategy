@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { QUIZ_QUESTIONS, STRATEGY_ARCHETYPES } from '../data/quiz';
 import { CHAPTERS } from '../data/chapters';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -6,24 +6,41 @@ import { ToolkitTabs } from './ToolkitTabs';
 
 function computeArchetype(answers) {
   const tally = { taigong: 0, guiguzi: 0, sunzi: 0, soft: 0 };
-  answers.forEach((key) => {
-    if (key && tally[key] !== undefined) tally[key] += 1;
-  });
-  let winner = 'guiguzi';
-  let best = -1;
-  Object.entries(tally).forEach(([k, v]) => {
-    if (v > best) {
-      best = v;
-      winner = k;
+  const lastIndex = { taigong: -1, guiguzi: -1, sunzi: -1, soft: -1 };
+  answers.forEach((key, idx) => {
+    if (key && tally[key] !== undefined) {
+      tally[key] += 1;
+      lastIndex[key] = idx;
     }
   });
-  return STRATEGY_ARCHETYPES[winner];
+
+  // Sort fairly: higher count first; break exact ties by the user's most recent decisive choice
+  const ranked = Object.keys(tally).sort((a, b) => {
+    if (tally[b] !== tally[a]) return tally[b] - tally[a];
+    return lastIndex[b] - lastIndex[a];
+  });
+
+  const primaryKey = ranked[0];
+  const secondaryKey = ranked[1];
+  const showSecondary = tally[secondaryKey] >= 2 || tally[secondaryKey] === tally[primaryKey];
+
+  return {
+    primary: STRATEGY_ARCHETYPES[primaryKey],
+    secondary: showSecondary ? STRATEGY_ARCHETYPES[secondaryKey] : null,
+  };
 }
 
 export function StrategyQuiz({ onNavigate }) {
   const [step, setStep] = useState(0); // 0..length-1 for questions, length for result
   const [answers, setAnswers] = useState([]);
   const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'ok' | 'fail'
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const total = QUIZ_QUESTIONS.length;
   const isFinished = step >= total;
@@ -60,16 +77,18 @@ export function StrategyQuiz({ onNavigate }) {
   };
 
   if (isFinished) {
-    const result = computeArchetype(answers);
+    const { primary: result, secondary } = computeArchetype(answers);
     const recommended = result.recommendedIds
       .map((id) => CHAPTERS.find((c) => c.id === id))
       .filter(Boolean);
 
     const handleShareCopy = async () => {
-      const shareText = `我在「華夏策略學」測出我的策略原型是【${result.title}】——${result.subtitle}。\n一起來測測你的古典謀略性格：${window.location.origin}${window.location.pathname}#/quiz`;
+      const secondaryNote = secondary ? `（兼備「${secondary.title.split(' · ')[0]}」特質）` : '';
+      const shareText = `我在「華夏策略學」測出我的策略原型是【${result.title}】${secondaryNote}——${result.subtitle}。\n一起來測測你的古典謀略性格：${window.location.origin}${window.location.pathname}#/quiz`;
       const ok = await copyTextToClipboard(shareText);
       setCopyStatus(ok ? 'ok' : 'fail');
-      setTimeout(() => setCopyStatus('idle'), 2600);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 2600);
     };
 
     return (
@@ -107,6 +126,12 @@ export function StrategyQuiz({ onNavigate }) {
                 {result.title}
               </h1>
               <p className="quiz-result-sub">{result.subtitle}</p>
+              {secondary && (
+                <div className="quiz-secondary-pill" id="quiz-secondary-trait">
+                  <span>兼備輔原型：</span>
+                  <strong>{secondary.title}</strong>
+                </div>
+              )}
             </div>
           </div>
 
@@ -177,15 +202,15 @@ export function StrategyQuiz({ onNavigate }) {
           </div>
         </div>
 
-        {/* Personalized 3-Chapter Reading List */}
+        {/* Personalized 4-Chapter Reading List */}
         <div style={{ marginTop: '32px' }}>
           <div className="section-head">
             <div>
               <div className="section-kicker">CURATED READING LIST · 專屬推薦書單</div>
-              <h2 className="section-title">最適合你此刻精讀的三篇策論</h2>
+              <h2 className="section-title">最適合你此刻精讀的四篇策論</h2>
             </div>
           </div>
-          <div className="related-grid">
+          <div className="related-grid quiz-related-grid">
             {recommended.map((ch) => (
               <a
                 key={ch.id}
@@ -231,7 +256,7 @@ export function StrategyQuiz({ onNavigate }) {
       <div className="ornate-frame ornate-corners quiz-card">
         <div className="eyebrow" style={{ marginBottom: '10px' }}>
           <span className="eyebrow-line" />
-          <span>華夏策略人格自測 · 結合《六韜》《鬼谷子》《孫子兵法》</span>
+          <span>華夏策略人格自測 · 貫通《鬼谷子》《六韜》《孫子》《易經》《道德經》與《史記》</span>
         </div>
 
         <div className="quiz-progress-track" aria-hidden="true">

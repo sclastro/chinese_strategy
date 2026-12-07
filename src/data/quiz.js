@@ -158,7 +158,7 @@ export const STRATEGY_ARCHETYPES = {
       { label: '人心洞察', value: 80 },
       { label: '主導節奏', value: 78 },
     ],
-    recommendedIds: ['wenshi', 'liushou', 'lunjiang'],
+    recommendedIds: ['wenshi', 'liushou', 'qianlong', 'fanli'],
   },
   guiguzi: {
     id: 'guiguzi',
@@ -171,14 +171,14 @@ export const STRATEGY_ARCHETYPES = {
     blindSpot:
       '因為太容易察覺別人的情緒變化，有時會不小心想得太多、替別人承擔過多感受，甚至在該果斷拒絕時因顧及氣氛而內耗。',
     advice:
-      '把你的洞察力配上《六韜・六守》的清晰界線與《孫子兵法・始計》的客觀籌算，既懂人心，更先保護好自己的能量。',
+      '把你的洞察力配上《六韜・六守》的清晰界線與《易傳・六辭觀心》的冷靜定力，既懂人心，更先保護好自己的能量。',
     dimensions: [
       { label: '人心洞察', value: 96 },
       { label: '溝通說服', value: 93 },
       { label: '柔韌定力', value: 84 },
       { label: '果斷止損', value: 74 },
     ],
-    recommendedIds: ['baihe', 'chuaimo', 'feiqian'],
+    recommendedIds: ['baihe', 'chuaimo', 'liuci', 'zouji'],
   },
   sunzi: {
     id: 'sunzi',
@@ -191,14 +191,14 @@ export const STRATEGY_ARCHETYPES = {
     blindSpot:
       '高度理性有時會令身邊人覺得距離感稍重；在親密關係或摯友傾訴時，若過早給出「最優解分析」，反而可能錯過對方最需要的情緒承接。',
     advice:
-      '大事繼續用你的「廟算」掌局，面對親近之人則不妨借鑑《鬼谷子・揣摩》與《內楗》，先溫柔共情、再理性共建。',
+      '大事繼續用你的「廟算」與《易經・否泰》掌局，面對親近之人則不妨借鑑《鬼谷子・揣摩》與《史記・蕭何追韓信》，先溫柔共情、再理性共建。',
     dimensions: [
       { label: '全局籌算', value: 96 },
       { label: '主導節奏', value: 93 },
       { label: '風險止損', value: 90 },
       { label: '情感留白', value: 76 },
     ],
-    recommendedIds: ['shiji', 'xushi', 'mougong'],
+    recommendedIds: ['shiji', 'xushi', 'pitai', 'xiaohe'],
   },
   soft: {
     id: 'soft',
@@ -206,18 +206,18 @@ export const STRATEGY_ARCHETYPES = {
     title: '青綠柔化型 · 順勢破局派',
     subtitle: '情緒定力如山、處事如水變通，不硬碰硬而巧妙化局',
     summary:
-      '你深諳「以柔克剛、以迂為直」的東方處世美學，融合了《六韜・文伐》與《孫子・軍爭》的從容氣度。面對高壓、衝突或無理施壓，你不會輕易被激怒捲入無謂內耗，而是先穩住心神、順勢卸力，再在不知不覺間把局勢引回對自己有利的軌道。',
+      '你深諳「以柔克剛、以迂為直」的東方處世美學，融合了《六韜・文伐》、《道德經・上善若水》與《易經・謙卦》的從容氣度。面對高壓、衝突或無理施壓，你不會輕易被激怒捲入無謂內耗，而是先穩住心神、順勢卸力，再在不知不覺間把局勢引回對自己有利的軌道。',
     strength: '情緒極度穩定、化解衝突能力一流、懂得體面設界而不輕易樹敵。',
     blindSpot:
       '習慣追求和平順暢與留有餘地，遇見刻意得寸進尺的消耗型人物時，偶爾會退讓得太久，直到忍無可忍才一次抽離。',
     advice:
-      '保持如水般的柔韌風度，同時結合《六韜・上賢》的辨偽警覺，遇見觸及底線之人及早立界，讓溫柔只留給值得的人。',
+      '保持如水般的柔韌風度，同時結合《六韜・上賢》的辨偽警覺與《史記・將相和》的大局立界，讓溫柔只留給值得的人。',
     dimensions: [
       { label: '柔韌定力', value: 96 },
       { label: '化解衝突', value: 92 },
       { label: '進退分寸', value: 89 },
       { label: '亮劍果斷', value: 77 },
     ],
-    recommendedIds: ['wenfa', 'junzheng', 'neijian'],
+    recommendedIds: ['wenfa', 'ruoshui', 'qiangwa', 'jiangxianghe'],
   },
 };

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { PRESCRIPTIONS, RX_CATEGORIES } from '../data/prescriptions';
 import { CHAPTERS } from '../data/chapters';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -8,6 +8,13 @@ export function PrescriptionView({ onNavigate }) {
   const [category, setCategory] = useState('全部處方');
   const [selectedId, setSelectedId] = useState(PRESCRIPTIONS[0].id);
   const [copyState, setCopyState] = useState({ id: null, status: 'idle' });
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const visibleList = useMemo(() => {
     if (category === '全部處方') return PRESCRIPTIONS;
@@ -43,7 +50,8 @@ export function PrescriptionView({ onNavigate }) {
     const ok = await copyTextToClipboard(text);
     const targetId = activeRx.id;
     setCopyState({ id: targetId, status: ok ? 'ok' : 'fail' });
-    setTimeout(() => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
       setCopyState((curr) =>
         curr.id === targetId ? { id: null, status: 'idle' } : curr
       );

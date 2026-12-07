@@ -25,48 +25,72 @@ const VALID_BOOK_FILTERS = new Set([
   'saved',
 ]);
 
+function getDailySlipIndex(total) {
+  if (!total) return 0;
+  const now = new Date();
+  const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) % 2147483647;
+  }
+  return Math.abs(hash) % total;
+}
+
 function parseHashRoute(hashStr) {
   const clean = (hashStr || '').replace(/^#\/?/, '').trim();
-  if (!clean) {
-    return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
-  }
+  const base = {
+    page: 'home',
+    bookFilter: 'all',
+    pillFilter: '全部錦囊',
+    chapterId: null,
+    glossaryTab: 'lexicon',
+  };
+  if (!clean) return base;
   if (clean === 'library') {
-    return { page: 'library', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'library' };
   }
   // Backward-compatible alias: #/36 opens Thirty-Six Stratagems inside unified Library
   if (clean === '36') {
-    return { page: 'library', bookFilter: 'thirtysix', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'library', bookFilter: 'thirtysix' };
   }
   if (clean === 'rx' || clean === 'toolkit') {
-    return { page: 'rx', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'rx' };
   }
   if (clean === 'quiz') {
-    return { page: 'quiz', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'quiz' };
   }
   if (clean === 'glossary') {
-    return { page: 'glossary', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'glossary', glossaryTab: 'lexicon' };
+  }
+  if (clean === 'glossary/audio' || clean === 'audio') {
+    return { ...base, page: 'glossary', glossaryTab: 'audio' };
   }
   if (clean === 'heritage') {
-    return { page: 'heritage', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'heritage' };
   }
   if (clean.startsWith('book/')) {
     const book = clean.slice(5);
     const valid = VALID_BOOK_FILTERS.has(book) ? book : 'all';
-    return { page: 'library', bookFilter: valid, pillFilter: '全部錦囊', chapterId: null };
+    return { ...base, page: 'library', bookFilter: valid };
   }
   if (clean.startsWith('pill/')) {
-    const decoded = decodeURIComponent(clean.slice(5));
+    let decoded = '';
+    try {
+      decoded = decodeURIComponent(clean.slice(5));
+    } catch {
+      decoded = '';
+    }
     const validPill = ALL_PILLS.includes(decoded) ? decoded : '全部錦囊';
-    return { page: 'library', bookFilter: 'all', pillFilter: validPill, chapterId: null };
+    return { ...base, page: 'library', pillFilter: validPill };
   }
   if (clean.startsWith('chapter/')) {
     const id = clean.slice(8);
     const found = CHAPTERS.find((c) => c.id === id);
     if (found) {
-      return { page: 'article', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: found.id };
+      return { ...base, page: 'article', chapterId: found.id };
     }
   }
-  return { page: 'home', bookFilter: 'all', pillFilter: '全部錦囊', chapterId: null };
+  return base;
 }
 
 const FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
@@ -89,6 +113,7 @@ export default function App() {
   const [page, setPage] = useState(initialRoute.page);
   const [bookFilter, setBookFilter] = useState(initialRoute.bookFilter);
   const [pillFilter, setPillFilter] = useState(initialRoute.pillFilter);
+  const [glossaryTab, setGlossaryTab] = useState(initialRoute.glossaryTab);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeChapterId, setActiveChapterId] = useState(
     initialRoute.chapterId || 'baihe'
@@ -107,10 +132,23 @@ export default function App() {
     }
     return base;
   });
-  const [slipIndex, setSlipIndex] = useState(0);
+  const [slipIndex, setSlipIndex] = useState(() =>
+    getDailySlipIndex(DAILY_SLIPS.length)
+  );
   const [speakingId, setSpeakingId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [showBackTop, setShowBackTop] = useState(false);
   const toastTimeoutRef = useRef(null);
+  const skipHashApplyRef = useRef(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackTop(window.scrollY > 700);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.fontSize = fontSize;
@@ -209,6 +247,8 @@ export default function App() {
         setBookFilter(route.bookFilter);
         setPillFilter(route.pillFilter);
         setSearchQuery('');
+      } else if (route.page === 'glossary') {
+        setGlossaryTab(route.glossaryTab || 'lexicon');
       }
 
       if (shouldScroll) {
@@ -220,6 +260,10 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
+      if (skipHashApplyRef.current) {
+        skipHashApplyRef.current = false;
+        return;
+      }
       const next = parseHashRoute(window.location.hash);
       applyRoute(next, true);
     };
@@ -243,13 +287,16 @@ export default function App() {
     } else if (page === 'quiz') {
       document.title = '華夏策略人格自測 · 實戰解憂 — 華夏策略學';
     } else if (page === 'glossary') {
-      document.title = '古籍難字・香港粵語發音詞典 — 華夏策略學';
+      document.title =
+        glossaryTab === 'audio'
+          ? '40 秒香港粵語典雅聽書目錄 — 華夏策略學'
+          : '古籍難字・香港粵語發音詞典 — 華夏策略學';
     } else if (page === 'heritage') {
       document.title = '古蹟與傳世畫卷 — 華夏策略學';
     } else {
       document.title = '華夏策略學 — 古典謀略與當代人生實踐';
     }
-  }, [page, activeChapterId, bookFilter]);
+  }, [page, activeChapterId, bookFilter, glossaryTab]);
 
   const navigate = useCallback(
     (hashRoute) => {
@@ -264,15 +311,37 @@ export default function App() {
     [applyRoute]
   );
 
+  // Sync URL hash without wiping in-page search/pill state or yanking scroll
+  const syncHashSilently = useCallback((targetHash) => {
+    if (window.location.hash !== targetHash) {
+      skipHashApplyRef.current = true;
+      window.location.hash = targetHash;
+    }
+  }, []);
+
   const handleSelectBookInLibrary = useCallback(
     (nextBook) => {
       setBookFilter(nextBook);
       const target = nextBook === 'all' ? '#/library' : `#/book/${nextBook}`;
-      if (window.location.hash !== target) {
-        window.location.hash = target;
-      }
+      syncHashSilently(target);
     },
-    []
+    [syncHashSilently]
+  );
+
+  const handleResetLibraryFilters = useCallback(() => {
+    setBookFilter('all');
+    setPillFilter('全部錦囊');
+    setSearchQuery('');
+    syncHashSilently('#/library');
+  }, [syncHashSilently]);
+
+  const handleGlossaryTabChange = useCallback(
+    (nextTab) => {
+      setGlossaryTab(nextTab);
+      const target = nextTab === 'audio' ? '#/glossary/audio' : '#/glossary';
+      syncHashSilently(target);
+    },
+    [syncHashSilently]
   );
 
   const showToast = (label, detail) => {
@@ -359,11 +428,7 @@ export default function App() {
             onSelectBook={handleSelectBookInLibrary}
             onSelectPill={setPillFilter}
             onSearchChange={setSearchQuery}
-            onResetFilters={() => {
-              setBookFilter('all');
-              setPillFilter('全部錦囊');
-              setSearchQuery('');
-            }}
+            onResetFilters={handleResetLibraryFilters}
             onToggleBookmark={handleToggleBookmark}
             onSpeak={handleSpeak}
             onNavigate={navigate}
@@ -374,6 +439,8 @@ export default function App() {
           <StrategyQuiz onNavigate={navigate} />
         ) : page === 'glossary' ? (
           <GlossaryView
+            initialTab={glossaryTab}
+            onTabChange={handleGlossaryTabChange}
             speakingId={speakingId}
             onSpeak={handleSpeak}
             onNavigate={navigate}
@@ -416,6 +483,19 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {showBackTop && (
+        <button
+          type="button"
+          id="btn-back-to-top"
+          className="back-to-top-btn"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="返回頁面頂部"
+          title="返回頂部"
+        >
+          ↑
+        </button>
+      )}
 
       <AudioToast toast={toast} />
     </div>
