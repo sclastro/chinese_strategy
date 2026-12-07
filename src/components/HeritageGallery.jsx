@@ -260,6 +260,8 @@ export function HeritageGallery({ onNavigate }) {
                 src={assetUrl(item.image)}
                 alt={item.title}
                 className="heritage-img"
+                loading="lazy"
+                decoding="async"
               />
               <span className="heritage-era-pill">{item.dynastyTag}</span>
             </div>

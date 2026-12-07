@@ -111,12 +111,21 @@ export function LibraryView({
       pillFilter === '全部錦囊' || ch.pills.includes(pillFilter);
     if (!matchBook || !matchPill) return false;
     if (!q) return true;
+    const quoteText = (ch.quoteSegments || []).map((seg) => seg.text || '').join('');
+    const glossaryText = Object.values(ch.glossary || {})
+      .map((g) => `${g.word || ''} ${g.meaning || ''}`)
+      .join(' ');
     const haystack = [
       ch.book,
       ch.title,
       ch.tagline,
       ch.hook,
+      quoteText,
       ch.translation,
+      ch.historyNote || '',
+      ch.storyTheater?.title || '',
+      ch.storyTheater?.body || '',
+      glossaryText,
       ...ch.pills,
       ch.scenarios.career.headline,
       ch.scenarios.career.body,
@@ -161,7 +170,7 @@ export function LibraryView({
         </div>
       </div>
 
-      {/* Prominent Top Book Selector Card — All 5 Classics Unified */}
+      {/* Prominent Top Book Selector Card — All 8 Classics Unified */}
       <div className="ornate-frame ornate-corners library-header-card">
         <div className="eyebrow" style={{ marginBottom: '10px' }}>
           <span className="eyebrow-line" />
@@ -191,14 +200,14 @@ export function LibraryView({
         {/* Search & Situation Pills (shown for long-form classics) */}
         {bookFilter !== 'thirtysix' && (
           <div className="library-filter-zone">
-            <div className="search-row" style={{ marginBottom: '12px' }}>
+            <div className="search-row" style={{ marginBottom: '10px' }}>
               <input
                 type="text"
                 id="strategy-search"
                 className="search-input"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="搜尋關鍵詞：如「轉工」「逆鱗」「破冰」「曖昧」「上司」「三窟」…"
+                placeholder="搜尋原典金句、典故或情境：如「履霜」「藏器」「轉工」「逆鱗」「破冰」…"
                 aria-label="搜尋策略篇章"
               />
               {searchQuery && (
@@ -213,7 +222,7 @@ export function LibraryView({
               )}
             </div>
 
-            <div className="pill-wrap" aria-label="按情境篩選">
+            <div className="pill-wrap library-pill-rail" aria-label="按情境篩選">
               {ALL_PILLS.map((pill) => (
                 <button
                   key={pill}

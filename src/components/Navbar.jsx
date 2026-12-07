@@ -114,7 +114,7 @@ export function Navbar({
             className={`nav-btn ${page === 'glossary' ? 'active' : ''}`}
             onClick={(e) => handleLink(e, '#/glossary')}
           >
-            粵音詞典
+            粵音・聽書
           </a>
           <a
             href="#/heritage"

@@ -159,6 +159,8 @@ export function HomeLobby({
                   src={assetUrl(book.image)}
                   alt={book.title}
                   className="bookshelf-thumb"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="bookshelf-thumb-veil">
                   <span className="seal-solid bookshelf-seal">{book.seal}</span>
@@ -200,7 +202,7 @@ export function HomeLobby({
               <div>
                 <div className="feature-entry-head">
                   <span className="seal-solid feature-seal">處方</span>
-                  <span className="feature-kicker">實戰解憂 · 一鍵配策</span>
+                  <span className="feature-kicker">實戰解憂 · 20 帖一鍵配策</span>
                 </div>
                 <h3 className="feature-title">痛點處方籤</h3>
                 <p className="feature-desc">
@@ -223,17 +225,15 @@ export function HomeLobby({
                 </div>
                 <h3 className="feature-title">華夏策略人格自測</h3>
                 <p className="feature-desc">
-                  測出你屬於「渭水垂釣」、「鬼谷捭闔」、「孫子廟算」定係「青綠柔化」型。
+                  測出你屬於「渭水垂釣」、「鬼谷捭闔」、「孫子廟算」抑或「青綠柔化」型，附專屬書單。
                 </p>
               </div>
               <span className="read-cta">開始測驗 →</span>
             </a>
 
-            <a
-              href="#/glossary"
+            <div
               id="home-card-glossary"
               className="ornate-card ornate-corners feature-entry-card"
-              onClick={(e) => handleLink(e, '#/glossary')}
             >
               <div>
                 <div className="feature-entry-head">
@@ -244,11 +244,28 @@ export function HomeLobby({
                 </div>
                 <h3 className="feature-title">古籍粵音詞典與 40 秒聽書</h3>
                 <p className="feature-desc">
-                  全站 {totalChapters} 篇策論皆附「🎧 40 秒香港粵語典雅導讀」（優雅書面語朗讀），兼備生僻字正音詞典。
+                  全站 {totalChapters} 篇策論皆附「🎧 40 秒香港粵語典雅導讀」（支援連續連播與 6 段語速），兼備生僻字正音詞典。
                 </p>
               </div>
-              <span className="read-cta">翻閱詞典 →</span>
-            </a>
+              <div className="feature-dual-links">
+                <a
+                  href="#/glossary/audio"
+                  id="home-link-audio-dir"
+                  className="read-cta"
+                  onClick={(e) => handleLink(e, '#/glossary/audio')}
+                >
+                  🎧 40 秒連續聽書 →
+                </a>
+                <a
+                  href="#/glossary"
+                  id="home-link-lexicon"
+                  className="read-cta read-cta-muted"
+                  onClick={(e) => handleLink(e, '#/glossary')}
+                >
+                  翻閱詞典 →
+                </a>
+              </div>
+            </div>
 
             <a
               href="#/heritage"

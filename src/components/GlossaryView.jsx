@@ -147,8 +147,14 @@ function formatSec(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
-  const [hubTab, setHubTab] = useState('lexicon'); // 'lexicon' | 'audio'
+export function GlossaryView({
+  initialTab = 'lexicon',
+  onTabChange,
+  speakingId,
+  onSpeak,
+  onNavigate,
+}) {
+  const hubTab = initialTab;
   const [bookFilter, setBookFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [onlyTricky, setOnlyTricky] = useState(false);
@@ -169,6 +175,7 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
 
   const activeAudioIdRef = useRef(null);
   const playlistRef = useRef([]);
+  const playingQueueRef = useRef([]);
   const autoAdvanceRef = useRef(true);
   const playbackRateRef = useRef(playbackRate);
   const openScriptIdRef = useRef(null);
@@ -181,6 +188,13 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     if (a && !a.paused) a.pause();
     setIsAudioPlaying(false);
   }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('has-audio-mini-player', Boolean(activeAudioId));
+    return () => {
+      document.body.classList.remove('has-audio-mini-player');
+    };
+  }, [activeAudioId]);
 
   useEffect(() => {
     const unsub = onStopCantoneseAudio(stopDirectoryAudio);
@@ -332,96 +346,120 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     }
   };
 
-  const playDirectoryTrack = useCallback((chapterId, options = {}) => {
-    const { autoScroll = false, followScript = false } = options;
-    const briefing = AUDIO_BRIEFINGS[chapterId];
-    if (!briefing) return;
-
-    let audio = audioRef.current;
-    if (!audio) {
-      audio = new Audio();
-      audioRef.current = audio;
-      audio.addEventListener('timeupdate', () => setAudioTime(audio.currentTime || 0));
-      audio.addEventListener('loadedmetadata', () => {
-        audio.playbackRate = playbackRateRef.current;
-        if ('preservesPitch' in audio) audio.preservesPitch = true;
-        if (Number.isFinite(audio.duration)) setAudioDuration(audio.duration);
-      });
-      audio.addEventListener('playing', () => {
-        audio.playbackRate = playbackRateRef.current;
-        if ('preservesPitch' in audio) audio.preservesPitch = true;
-      });
-      audio.addEventListener('ended', () => {
-        const list = playlistRef.current;
-        const currId = activeAudioIdRef.current;
-        const idx = list.findIndex((item) => item.id === currId);
-        if (autoAdvanceRef.current && idx >= 0 && idx + 1 < list.length) {
-          const nextChapter = list[idx + 1];
-          const wasScriptOpen = openScriptIdRef.current === currId;
-          playTrackRef.current?.(nextChapter.id, {
-            autoScroll: true,
-            followScript: wasScriptOpen,
-          });
-          return;
-        }
-        setIsAudioPlaying(false);
-        setAudioTime(0);
-      });
+  const getEffectiveQueue = useCallback((currId) => {
+    const visible = playlistRef.current;
+    if (visible.some((item) => item.id === currId)) {
+      return visible;
     }
-
-    stopCantoneseAudio(true);
-    activeAudioIdRef.current = chapterId;
-    setActiveAudioId(chapterId);
-    setAudioTime(0);
-    setAudioDuration(0);
-    if (followScript) {
-      setOpenScriptId(chapterId);
+    const snapshot = playingQueueRef.current;
+    if (snapshot.some((item) => item.id === currId)) {
+      return snapshot;
     }
-
-    audio.src = assetUrl(`audio/${briefing.audioId}.mp3`);
-    audio.playbackRate = playbackRateRef.current;
-    if ('preservesPitch' in audio) audio.preservesPitch = true;
-
-    const chObj = CHAPTERS.find((c) => c.id === chapterId);
-    if ('mediaSession' in navigator && chObj) {
-      try {
-        navigator.mediaSession.metadata = new window.MediaMetadata({
-          title: chObj.title,
-          artist: '華夏策略學 · 40秒香港粵語典雅導讀',
-          album: chObj.book,
-        });
-        navigator.mediaSession.setActionHandler('previoustrack', () => {
-          const list = playlistRef.current;
-          const i = list.findIndex((item) => item.id === activeAudioIdRef.current);
-          if (i > 0) playTrackRef.current?.(list[i - 1].id, { autoScroll: true });
-        });
-        navigator.mediaSession.setActionHandler('nexttrack', () => {
-          const list = playlistRef.current;
-          const i = list.findIndex((item) => item.id === activeAudioIdRef.current);
-          if (i >= 0 && i + 1 < list.length) {
-            playTrackRef.current?.(list[i + 1].id, { autoScroll: true });
-          }
-        });
-      } catch {
-        // Ignore MediaSession errors on unsupported browsers.
-      }
-    }
-
-    if (autoScroll && cardRefs.current[chapterId]) {
-      cardRefs.current[chapterId].scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
-    }
-
-    audio
-      .play()
-      .then(() => {
-        audio.playbackRate = playbackRateRef.current;
-        setIsAudioPlaying(true);
-      })
-      .catch(() => setIsAudioPlaying(false));
+    return CHAPTERS;
   }, []);
+
+  const playDirectoryTrack = useCallback(
+    (chapterId, options = {}) => {
+      const { autoScroll = false, followScript = false } = options;
+      const briefing = AUDIO_BRIEFINGS[chapterId];
+      if (!briefing) return;
+
+      // Snapshot visible playlist when starting a track that belongs to it
+      if (playlistRef.current.some((item) => item.id === chapterId)) {
+        playingQueueRef.current = playlistRef.current;
+      } else if (playingQueueRef.current.length === 0) {
+        playingQueueRef.current = CHAPTERS;
+      }
+
+      let audio = audioRef.current;
+      if (!audio) {
+        audio = new Audio();
+        audioRef.current = audio;
+        audio.addEventListener('timeupdate', () => setAudioTime(audio.currentTime || 0));
+        audio.addEventListener('loadedmetadata', () => {
+          audio.playbackRate = playbackRateRef.current;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+          if (Number.isFinite(audio.duration)) setAudioDuration(audio.duration);
+        });
+        audio.addEventListener('playing', () => {
+          audio.playbackRate = playbackRateRef.current;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+        });
+        audio.addEventListener('ended', () => {
+          const currId = activeAudioIdRef.current;
+          const list = getEffectiveQueue(currId);
+          const idx = list.findIndex((item) => item.id === currId);
+          if (autoAdvanceRef.current && idx >= 0 && idx + 1 < list.length) {
+            const nextChapter = list[idx + 1];
+            const wasScriptOpen = openScriptIdRef.current === currId;
+            playTrackRef.current?.(nextChapter.id, {
+              autoScroll: true,
+              followScript: wasScriptOpen,
+            });
+            return;
+          }
+          setIsAudioPlaying(false);
+          setAudioTime(0);
+        });
+      }
+
+      stopCantoneseAudio(true);
+      activeAudioIdRef.current = chapterId;
+      setActiveAudioId(chapterId);
+      setAudioTime(0);
+      setAudioDuration(0);
+      if (followScript) {
+        setOpenScriptId(chapterId);
+      }
+
+      audio.src = assetUrl(`audio/${briefing.audioId}.mp3`);
+      audio.playbackRate = playbackRateRef.current;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
+
+      const chObj = CHAPTERS.find((c) => c.id === chapterId);
+      if ('mediaSession' in navigator && chObj) {
+        try {
+          navigator.mediaSession.metadata = new window.MediaMetadata({
+            title: chObj.title,
+            artist: '華夏策略學 · 40秒香港粵語典雅導讀',
+            album: chObj.book,
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', () => {
+            const currId = activeAudioIdRef.current;
+            const list = getEffectiveQueue(currId);
+            const i = list.findIndex((item) => item.id === currId);
+            if (i > 0) playTrackRef.current?.(list[i - 1].id, { autoScroll: true });
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', () => {
+            const currId = activeAudioIdRef.current;
+            const list = getEffectiveQueue(currId);
+            const i = list.findIndex((item) => item.id === currId);
+            if (i >= 0 && i + 1 < list.length) {
+              playTrackRef.current?.(list[i + 1].id, { autoScroll: true });
+            }
+          });
+        } catch {
+          // Ignore MediaSession errors on unsupported browsers.
+        }
+      }
+
+      if (autoScroll && cardRefs.current[chapterId]) {
+        cardRefs.current[chapterId].scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }
+
+      audio
+        .play()
+        .then(() => {
+          audio.playbackRate = playbackRateRef.current;
+          setIsAudioPlaying(true);
+        })
+        .catch(() => setIsAudioPlaying(false));
+    },
+    [getEffectiveQueue]
+  );
 
   useEffect(() => {
     playTrackRef.current = playDirectoryTrack;
@@ -447,6 +485,17 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     playDirectoryTrack(chapterId);
   };
 
+  const handleCloseMiniPlayer = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setIsAudioPlaying(false);
+    setActiveAudioId(null);
+    setAudioTime(0);
+    setAudioDuration(0);
+  };
+
   const handleSeekDirectoryAudio = (e) => {
     const next = Number(e.target.value);
     setAudioTime(next);
@@ -465,13 +514,20 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
     }
   };
 
+  const handleCycleMiniRate = () => {
+    const currIdx = AUDIO_SPEED_OPTIONS.findIndex((o) => o.rate === playbackRate);
+    const nextOpt = AUDIO_SPEED_OPTIONS[(currIdx + 1) % AUDIO_SPEED_OPTIONS.length];
+    handleSelectDirectoryRate(nextOpt.rate);
+  };
+
   const handleSkipRelative = (delta) => {
-    if (flatAudioPlaylist.length === 0) return;
-    const targetIdx =
-      activeTrackIndex < 0 ? 0 : activeTrackIndex + delta;
-    if (targetIdx >= 0 && targetIdx < flatAudioPlaylist.length) {
+    const queue = activeAudioId ? getEffectiveQueue(activeAudioId) : flatAudioPlaylist;
+    if (queue.length === 0) return;
+    const currIdx = queue.findIndex((ch) => ch.id === activeAudioId);
+    const targetIdx = currIdx < 0 ? 0 : currIdx + delta;
+    if (targetIdx >= 0 && targetIdx < queue.length) {
       const wasScriptOpen = openScriptId === activeAudioId;
-      playDirectoryTrack(flatAudioPlaylist[targetIdx].id, {
+      playDirectoryTrack(queue[targetIdx].id, {
         autoScroll: true,
         followScript: wasScriptOpen,
       });
@@ -486,11 +542,16 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
   };
 
   const handleSwitchHubTab = (nextTab) => {
-    setHubTab(nextTab);
+    if (onTabChange) onTabChange(nextTab);
     if (nextTab === 'audio' && bookFilter === 'thirtysix') {
       setBookFilter('all');
     }
   };
+
+  const activeAudioChapter = useMemo(
+    () => (activeAudioId ? CHAPTERS.find((c) => c.id === activeAudioId) || null : null),
+    [activeAudioId]
+  );
 
   const allBooksCollapsed =
     groupedLexicon.length > 0 && groupedLexicon.every((g) => collapsedBooks[g.bookId]);
@@ -1061,6 +1122,100 @@ export function GlossaryView({ speakingId, onSpeak, onNavigate }) {
             </div>
           )}
         </>
+      )}
+
+      {activeAudioChapter && (
+        <div
+          id="audio-mini-player"
+          className="audio-mini-player"
+          role="region"
+          aria-label="正在播放 40 秒粵語聽書"
+        >
+          <div className="audio-mini-progress-line" aria-hidden="true">
+            <div
+              className="audio-mini-progress-fill"
+              style={{
+                width: `${
+                  audioDuration > 0
+                    ? Math.min(100, (audioTime / audioDuration) * 100)
+                    : 0
+                }%`,
+              }}
+            />
+          </div>
+          <div className="audio-mini-inner">
+            <button
+              type="button"
+              id="btn-mini-play"
+              className={`briefing-play-btn audio-mini-play ${isAudioPlaying ? 'playing' : ''}`}
+              onClick={() => handleToggleDirectoryAudio(activeAudioChapter.id)}
+              aria-label={isAudioPlaying ? '暫停播放' : '繼續播放'}
+            >
+              {isAudioPlaying ? (
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
+
+            <div className="audio-mini-meta">
+              <div className="audio-mini-title">{activeAudioChapter.title}</div>
+              <div className="audio-mini-sub">
+                {activeAudioChapter.book} · {formatSec(audioTime)} /{' '}
+                {audioDuration > 0 ? formatSec(audioDuration) : '0:40'}
+                {autoAdvance ? ' · 連播開' : ' · 單篇'}
+              </div>
+            </div>
+
+            <div className="audio-mini-controls">
+              <button
+                type="button"
+                id="btn-mini-prev"
+                className="audio-mini-btn"
+                onClick={() => handleSkipRelative(-1)}
+                aria-label="上一篇"
+                title="上一篇"
+              >
+                ⏮
+              </button>
+              <button
+                type="button"
+                id="btn-mini-next"
+                className="audio-mini-btn"
+                onClick={() => handleSkipRelative(1)}
+                aria-label="下一篇"
+                title="下一篇"
+              >
+                ⏭
+              </button>
+              <button
+                type="button"
+                id="btn-mini-rate"
+                className="audio-mini-rate-btn"
+                onClick={handleCycleMiniRate}
+                aria-label="切換播放速度"
+                title="點按切換 6 段播放速度"
+              >
+                {playbackRate === 1 ? '1.0×' : `${playbackRate}×`}
+              </button>
+              <button
+                type="button"
+                id="btn-mini-close"
+                className="audio-mini-btn"
+                onClick={handleCloseMiniPlayer}
+                aria-label="關閉播放器"
+                title="停止並收起"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

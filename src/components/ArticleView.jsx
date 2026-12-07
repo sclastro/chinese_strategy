@@ -53,6 +53,13 @@ export function ArticleView({
   const ta = chapter.titleAudio;
   const activeG = activeGloss ? chapter.glossary[activeGloss] : null;
   const otherChapters = getSmartRelatedChapters(chapter);
+  const sameBookChapters = CHAPTERS.filter((c) => c.bookId === chapter.bookId);
+  const sameBookIdx = sameBookChapters.findIndex((c) => c.id === chapter.id);
+  const prevInBook = sameBookIdx > 0 ? sameBookChapters[sameBookIdx - 1] : null;
+  const nextInBook =
+    sameBookIdx >= 0 && sameBookIdx + 1 < sameBookChapters.length
+      ? sameBookChapters[sameBookIdx + 1]
+      : null;
 
   const titleTokenId = `article-title-${chapter.id}`;
   const fullQuoteTokenId = `article-full-${chapter.id}`;
@@ -67,23 +74,23 @@ export function ArticleView({
 
   return (
     <article className="article-page fade-up">
-      {/* Top Breadcrumb & Quick Chapter Bar */}
+      {/* Top Breadcrumb & Same-Book Quick Chapter Bar */}
       <div className="article-topbar">
         <a
-          href="#/library"
+          href={`#/book/${chapter.bookId}`}
           id="btn-back-home"
           className="back-btn"
-          onClick={(e) => handleLink(e, '#/library')}
+          onClick={(e) => handleLink(e, `#/book/${chapter.bookId}`)}
         >
-          ← 返回典籍書閣（{CHAPTERS.length} 篇總覽）
+          ← 返回本卷書目（{sameBookChapters.length} 篇）
         </a>
 
         <div
           ref={quickJumpRef}
           className="quick-jump"
-          aria-label="快速切換篇章（可左右滑動）"
+          aria-label="同卷快速切換篇章（可左右滑動）"
         >
-          {CHAPTERS.map((item) => (
+          {sameBookChapters.map((item) => (
             <a
               key={item.id}
               href={`#/chapter/${item.id}`}
@@ -548,6 +555,38 @@ export function ArticleView({
           placeholder={`寫下你把〈${chapter.title}〉應用在職場、感情或交友後的觀察與收穫…`}
         />
       </section>
+
+      {/* Same-Book Sequential Prev / Next Navigation */}
+      {(prevInBook || nextInBook) && (
+        <nav className="chapter-seq-nav" aria-label="同卷順讀上下篇">
+          {prevInBook ? (
+            <a
+              href={`#/chapter/${prevInBook.id}`}
+              id="btn-chapter-prev"
+              className="ornate-card chapter-seq-link chapter-seq-prev"
+              onClick={(e) => handleLink(e, `#/chapter/${prevInBook.id}`)}
+            >
+              <span className="chapter-seq-dir">← 上一篇（同卷順讀）</span>
+              <span className="chapter-seq-title">{prevInBook.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {nextInBook ? (
+            <a
+              href={`#/chapter/${nextInBook.id}`}
+              id="btn-chapter-next"
+              className="ornate-card chapter-seq-link chapter-seq-next"
+              onClick={(e) => handleLink(e, `#/chapter/${nextInBook.id}`)}
+            >
+              <span className="chapter-seq-dir">下一篇（同卷順讀） →</span>
+              <span className="chapter-seq-title">{nextInBook.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+        </nav>
+      )}
 
       {/* Smart Related Chapters */}
       <section aria-label="延伸閱讀">

@@ -61,7 +61,7 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                   }}
                 />
               </span>
-              》、《孫子兵法》、《戰國策・韓非子》與《道德經・曾國藩家書》核心策論，佐以傳世名畫與華夏古蹟視野，化作優雅白話、四境實戰對話與現代心法；難字旁均設<strong>廣東話發音按鈕</strong>，助你輕輕鬆鬆讀懂原典古韻。
+              》、《孫子兵法》、《戰國策・韓非子》、《易經・易傳》、《道德經・曾國藩》、《史記》與《三十六計》八部核心經典，佐以傳世名畫與華夏古蹟視野，化作優雅白話、四境實戰對話與現代心法；難字旁均設<strong>香港粵語正音</strong>，並配全站 50 篇<strong>40 秒典雅聽書</strong>。
             </p>
           </div>
 
@@ -76,7 +76,19 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                 onNavigate('#/library');
               }}
             >
-              進入典籍書閣（六部經典）→
+              進入典籍書閣（八部經典・50 篇）→
+            </a>
+            <a
+              href="#/glossary/audio"
+              id="hero-cta-audio"
+              className="btn-secondary"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('#/glossary/audio');
+              }}
+            >
+              🎧 40 秒連續聽書
             </a>
             <a
               href="#/rx"
@@ -88,7 +100,7 @@ export function HeroScroll({ speakingId, onSpeak, onNavigate }) {
                 onNavigate('#/rx');
               }}
             >
-              有煩惱？痛點即刻開方
+              痛點即刻開方
             </a>
           </div>
         </div>

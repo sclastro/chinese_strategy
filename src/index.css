@@ -1673,12 +1673,29 @@ button {
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    padding: 10px 0 11px;
+    min-height: 0;
+    gap: 6px;
+    padding: 7px 0 8px;
   }
 
   .header-top-row {
     width: 100%;
+  }
+
+  .brand-seal {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .brand-title {
+    font-size: 16.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .brand-sub {
+    font-size: 10.5px;
+    margin-top: 1px;
   }
 
   .nav-links {
@@ -1686,17 +1703,17 @@ button {
     align-items: center;
     width: fit-content;
     max-width: 100%;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 12px;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 11px;
     background: rgba(235, 229, 217, 0.62);
     border: 1px solid #dfd7c7;
   }
 
   .nav-btn {
     text-align: center;
-    padding: 6px 15px;
-    border-radius: 9px;
+    padding: 5px 13px;
+    border-radius: 8px;
   }
 
   .nav-btn.active {
@@ -1704,7 +1721,7 @@ button {
   }
 
   .scroll-anchor {
-    scroll-margin-top: 130px;
+    scroll-margin-top: 104px;
   }
 }
 
@@ -4123,4 +4140,317 @@ button {
     font-size: 0.76rem;
   }
 }
+
+/* ==========================================================================
+   Plan C Overhaul: Compact Library Rail, Same-Book Pager, Mini-Player & Back-to-Top
+   ========================================================================== */
+
+/* Compact Library Situation Pill Rail on Mobile & Fold so chapter cards appear above the fold */
+@media (max-width: 900px) {
+  .library-header-card {
+    padding: 16px 16px 14px;
+  }
+
+  .library-header-desc {
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+    line-height: 1.62;
+  }
+
+  .library-book-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 10px;
+  }
+
+  .library-book-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .library-filter-zone {
+    padding-top: 10px;
+  }
+
+  .library-pill-rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .library-pill-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .library-pill-rail .pill-btn {
+    flex-shrink: 0;
+  }
+}
+
+/* HomeLobby Dual Quick Links */
+.feature-dual-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.read-cta-muted {
+  color: var(--ink-secondary);
+}
+
+/* Same-Book Sequential Prev / Next Navigation in ArticleView */
+.chapter-seq-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.chapter-seq-link {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 18px;
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.chapter-seq-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.chapter-seq-dir {
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: var(--celadon-mid);
+  font-weight: 600;
+}
+
+.chapter-seq-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chapter-seq-link:hover {
+    border-color: var(--celadon-deep);
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 600px) {
+  .chapter-seq-nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .chapter-seq-next {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* Quiz Secondary Archetype Pill & 2x2 Curated 4-Chapter Grid */
+.quiz-secondary-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 97, 89, 0.25);
+  background: rgba(232, 241, 237, 0.7);
+  font-size: 0.8rem;
+  color: var(--celadon-deep);
+}
+
+.quiz-related-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 680px) {
+  .quiz-related-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Floating Bottom Sticky Audio Mini-Player */
+.audio-mini-player {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(740px, calc(100vw - 24px));
+  z-index: 60;
+  border-radius: 16px;
+  background: rgba(24, 52, 47, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 200, 146, 0.36);
+  box-shadow: 0 14px 36px -10px rgba(15, 32, 29, 0.55);
+  color: #f8f4eb;
+  overflow: hidden;
+}
+
+.audio-mini-progress-line {
+  height: 3px;
+  width: 100%;
+  background: rgba(248, 244, 235, 0.16);
+}
+
+.audio-mini-progress-fill {
+  height: 100%;
+  background: #e2c892;
+  transition: width 0.2s linear;
+}
+
+.audio-mini-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.audio-mini-play {
+  width: 36px;
+  height: 36px;
+  background: #e2c892;
+  color: #18342f;
+  flex-shrink: 0;
+}
+
+.audio-mini-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.audio-mini-title {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fbf8f1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-mini-sub {
+  font-size: 0.74rem;
+  color: rgba(240, 235, 224, 0.78);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.audio-mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.audio-mini-btn,
+.audio-mini-rate-btn {
+  border: 1px solid rgba(248, 244, 235, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8f4eb;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.audio-mini-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 0.85rem;
+}
+
+.audio-mini-rate-btn {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-color: rgba(226, 200, 146, 0.45);
+  color: #f4dfae;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .audio-mini-btn:hover,
+  .audio-mini-rate-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(226, 200, 146, 0.7);
+  }
+}
+
+body.has-audio-mini-player .site-footer {
+  padding-bottom: 92px;
+}
+
+@media (max-width: 520px) {
+  .audio-mini-inner {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .audio-mini-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .audio-mini-rate-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 0.72rem;
+  }
+}
+
+/* Floating Back-to-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 97, 89, 0.34);
+  background: rgba(250, 248, 242, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--celadon-deep);
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px -8px rgba(25, 59, 53, 0.38);
+  cursor: pointer;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, background-color 0.18s ease, bottom 0.2s ease;
+}
+
+body.has-audio-mini-player .back-to-top-btn {
+  bottom: 84px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back-to-top-btn:hover {
+    background: var(--celadon-deep);
+    color: #f8f4eb;
+    transform: translateY(-2px);
+  }
+}
+
 

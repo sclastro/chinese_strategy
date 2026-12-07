@@ -34,6 +34,8 @@ export function ChapterCard({
             src={assetUrl(chapter.image)}
             alt={chapter.imageTitle}
             className="chapter-thumb"
+            loading="lazy"
+            decoding="async"
           />
           <div className="chapter-thumb-overlay">
             <div className="chapter-thumb-top">
